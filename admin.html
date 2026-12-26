@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yönetici Paneli | EA Technic Garage</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <style>
+    .admin-shell {
+      min-height: 100dvh;
+      background: var(--bg);
+      padding-bottom: 60px;
+    }
+
+    .admin-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .admin-topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .admin-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      color: #fda4af;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 28px 0 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .kpi-card span {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-card strong {
+      font-size: 1.55rem;
+      font-weight: 800;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .admin-toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .admin-toolbar input,
+    .admin-toolbar select {
+      height: 42px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .admin-toolbar input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .admin-order-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+
+    .admin-order-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .admin-order-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      font-size: 0.88rem;
+    }
+
+    .admin-order-meta div {
+      margin-bottom: 4px;
+      color: var(--text-muted);
+    }
+
+    .admin-order-meta strong {
+      color: var(--text);
+    }
+
+    .status-select {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.84rem;
+    }
+
+    .admin-table-wrap {
+      overflow-x: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .admin-table th,
+    .admin-table td {
+      text-align: left;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .admin-table th {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .admin-order-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Admin Login Gate -->
+  <section id="adminLoginScreen" class="auth-page">
+    <main class="auth-card">
+      <a href="index.html" class="brand">
+        <span class="brand-mark">EA</span>
+        <span class="brand-text">
+          <strong>EA TECHNIC</strong>
+          <small>YÖNETİCİ PANELİ</small>
+        </span>
+      </a>
+
+      <h1>Yönetici Girişi</h1>
+      <p class="auth-sub">Siparişleri ve üyeleri yönetmek için yönetici hesabınızla giriş yapın.</p>
+
+      <form class="auth-form" id="adminLoginForm">
+        <div class="field">
+          <label for="adminEmail">Yönetici E-posta</label>
+          <input type="email" id="adminEmail" required placeholder="info@eatechnicgarage.com" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="adminPassword">Şifre</label>
+          <input type="password" id="adminPassword" required placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-primary btn-full" id="adminLoginBtn">Panele Giriş Yap</button>
+      </form>
+
+      <div id="adminLoginMsg" class="status-banner" hidden></div>
+
+      <div class="auth-footer">
+        <a href="index.html">← Mağazaya Dön</a>
+      </div>
+    </main>
+  </section>
+
+  <!-- Admin Dashboard -->
+  <div id="adminDashboard" class="admin-shell" hidden>
+    <header class="admin-topbar">
+      <div class="container admin-topbar-inner">
+        <a href="index.html" class="brand">
+          <span class="brand-mark">EA</span>
+          <span class="brand-text">
+            <strong>EA TECHNIC</strong>
+            <small>YÖNETİCİ PANELİ</small>
+          </span>
+        </a>
+
+        <div class="admin-actions">
+          <span class="admin-badge" id="adminUserBadge">Yönetici</span>
+          <button type="button" class="btn-secondary btn-sm" id="refreshAdminBtn">Yenile</button>
+          <a href="index.html" class="btn-ghost" style="height:36px;padding:0 12px;font-size:0.84rem;">Siteye Git</a>
+          <button type="button" class="btn-primary btn-sm" id="adminLogoutBtn">Çıkış Yap</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="adminNotice" class="status-banner" style="margin-top:20px;" hidden></div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <span>Toplam Sipariş</span>
+          <strong id="kpiOrders">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Yeni / Bekleyen</span>
+          <strong id="kpiPending">0</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Toplam Ciro</span>
+          <strong id="kpiRevenue">0 ₺</strong>
+        </div>
+        <div class="kpi-card">
+          <span>Kayıtlı Müşteri / Üye</span>
+          <strong id="kpiMembers">0</strong>
+        </div>
+      </section>
+
+      <nav class="admin-tabs">
+        <button type="button" class="tab-btn active" data-tab="orders">Siparişler</button>
+        <button type="button" class="tab-btn" data-tab="members">Üyeler &amp; Müşteriler</button>
+        <button type="button" class="tab-btn" data-tab="settings">Hızlı Bilgi</button>
+      </nav>
+
+      <!-- Orders Tab -->
+      <section id="tab-orders">
+        <div class="admin-toolbar">
+          <input type="search" id="orderSearchInput" placeholder="Sipariş kodu, müşteri adı, telefon veya şasi no ara...">
+          <select id="orderStatusFilter">
+            <option value="">Tüm Durumlar</option>
+            <option value="Alındı">Alındı</option>
+            <option value="Hazırlanıyor">Hazırlanıyor</option>
+            <option value="Kargoya Verildi">Kargoya Verildi</option>
+            <option value="Teslim Edildi">Teslim Edildi</option>
+            <option value="İptal">İptal</option>
+          </select>
+        </div>
+        <div id="adminOrdersList"></div>
+      </section>
+
+      <!-- Members Tab -->
+      <section id="tab-members" hidden>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Ad Soyad</th>
+                <th>E-posta</th>
+                <th>Telefon / Şehir</th>
+                <th>Sipariş</th>
+                <th>Toplam Tutar</th>
+              </tr>
+            </thead>
+            <tbody id="adminMembersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Quick Info Tab -->
+      <section id="tab-settings" hidden>
+        <div class="panel-card">
+          <span class="eyebrow">Kurulum Özeti</span>
+          <h2 style="margin:6px 0 12px;">Yönetici Paneli Nasıl Çalışır?</h2>
+          <ul style="color:var(--text-muted);line-height:1.9;padding-left:20px;margin:0;">
+            <li><strong>Canlı Siparişler:</strong> Müşteriler siteden sipariş verdiğinde otomatik olarak Supabase <code>orders</code> tablosuna kaydedilir ve bu ekranda görünür.</li>
+            <li><strong>Durum Güncelleme:</strong> Her siparişin sağ üstündeki menüden durumu (<em>Alındı → Hazırlanıyor → Kargoya Verildi → Teslim Edildi</em>) tek tıkla güncelleyebilirsiniz.</li>
+            <li><strong>Yetkili Yönetici E-postası:</strong> <code>supabase-orders.sql</code> dosyasındaki admin e-posta satırını kendi giriş e-postanızla aynı yaptığınızda tüm müşterilerin siparişlerini tek ekranda görürsünüz.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const SUPABASE_URL = "https://hiizlkcrltedvjkgtfzl.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_h6P4jI0L4bfeQrLsUZHfCw_iDEjTW6A";
+
+    let sbClient = null;
+    let allOrders = [];
+    let allProfiles = [];
+
+    function formatPrice(val) {
+      return new Intl.NumberFormat("tr-TR").format(Number(val) || 0) + " ₺";
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 2500);
+    }
+
+    function translateError(message) {
+      const m = (message || "").toLowerCase();
+      if (m.includes("invalid login credentials")) {
+        return "E-posta adresi veya şifre hatalı. Lütfen kontrol edip tekrar deneyin.";
+      }
+      if (m.includes("email not confirmed")) {
+        return "E-posta adresiniz henüz doğrulanmamış. Gelen kutunuzu kontrol edin.";
+      }
+      if (m.includes("too many requests") || m.includes("rate limit")) {
+        return "Çok fazla deneme yaptınız. Lütfen biraz bekleyin.";
+      }
+      return "Giriş yapılamadı. Lütfen bilgilerinizi kontrol edin.";
+    }
+
+    function getClient() {
+      if (sbClient) return sbClient;
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+      return sbClient;
+    }
+
+    function loadLocalOrders() {
+      try {
+        const raw = localStorage.getItem("ea_technic_orders");
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLocalOrders(list) {
+      try {
+        localStorage.setItem("ea_technic_orders", JSON.stringify(list));
+      } catch {}
+    }
+
+    async function loadDashboardData() {
+      const client = getClient();
+      const notice = document.getElementById("adminNotice");
+      if (notice) notice.hidden = true;
+
+      let remoteOrders = [];
+      let remoteProfiles = [];
+      let remoteError = null;
+
+      if (client) {
+        const ordRes = await client
+          .from("orders")
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (!ordRes.error && Array.isArray(ordRes.data)) {
+          remoteOrders = ordRes.data;
+        } else if (ordRes.error) {
+          remoteError = ordRes.error.message;
+        }
+
+        const profRes = await client
+          .from("profiles")
+          .select("*")
+          .order("created_at", { ascending: false });
+        if (!profRes.error && Array.isArray(profRes.data)) {
+          remoteProfiles = profRes.data;
+        }
+      }
+
+      const localOrders = loadLocalOrders();
+      const seenCodes = new Set(remoteOrders.map((o) => o.order_code));
+      allOrders = [
+        ...remoteOrders.map((o) => ({ ...o, _source: "supabase" })),
+        ...localOrders
+          .filter((o) => !seenCodes.has(o.order_code))
+          .map((o) => ({ ...o, _source: "local" }))
+      ];
+      allProfiles = remoteProfiles;
+
+      if (remoteError && notice) {
+        notice.hidden = false;
+        notice.className = "status-banner is-error";
+        notice.textContent = "Supabase sipariş tablosu henüz oluşturulmamış veya duraklatılmış görünüyor (supabase-orders.sql dosyasını SQL Editor'de çalıştırın). Yerel siparişler gösteriliyor.";
+      }
+
+      renderKpis();
+      renderOrders();
+      renderMembers();
+    }
+
+    function renderKpis() {
+      const totalOrders = allOrders.length;
+      const pending = allOrders.filter((o) => !o.status || o.status === "Alındı" || o.status === "Hazırlanıyor").length;
+      const revenue = allOrders
+        .filter((o) => o.status !== "İptal")
+        .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
+
+      const memberEmails = new Set([
+        ...allProfiles.map((p) => (p.email || "").toLowerCase()).filter(Boolean),
+        ...allOrders.map((o) => (o.customer_email || "").toLowerCase()).filter(Boolean)
+      ]);
+
+      document.getElementById("kpiOrders").textContent = String(totalOrders);
+      document.getElementById("kpiPending").textContent = String(pending);
+      document.getElementById("kpiRevenue").textContent = formatPrice(revenue);
+      document.getElementById("kpiMembers").textContent = String(memberEmails.size);
+    }
+
+    function renderOrders() {
+      const wrap = document.getElementById("adminOrdersList");
+      const q = (document.getElementById("orderSearchInput")?.value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("orderStatusFilter")?.value || "";
+
+      const filtered = allOrders.filter((o) => {
+        if (statusFilter && (o.status || "Alındı") !== statusFilter) return false;
+        if (q) {
+          const hay = `${o.order_code || ""} ${o.customer_name || ""} ${o.customer_phone || ""} ${o.customer_email || ""} ${o.vehicle_vin || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        wrap.innerHTML = `<div class="empty-state"><h3>Henüz sipariş bulunmuyor</h3><p>Müşteriler site üzerinden sipariş verdikçe burada otomatik listelenecektir.</p></div>`;
+        return;
+      }
+
+      const statuses = ["Alındı", "Hazırlanıyor", "Kargoya Verildi", "Teslim Edildi", "İptal"];
+      wrap.innerHTML = filtered
+        .map((o) => {
+          const dateStr = o.created_at ? new Date(o.created_at).toLocaleString("tr-TR") : "";
+          const itemsHtml = Array.isArray(o.items)
+            ? o.items.map((i) => `<div>• ${i.qty}x <strong>${i.brand}</strong> ${i.name} (${formatPrice(i.price * i.qty)})</div>`).join("")
+            : "";
+          const cleanPhone = (o.customer_phone || "").replace(/\D/g, "");
+          const waPhone = cleanPhone.startsWith("0") ? "9" + cleanPhone : cleanPhone;
+
+          return `
+            <article class="admin-order-card">
+              <div class="admin-order-top">
+                <div>
+                  <strong style="font-size:1.05rem;">${o.order_code || "Sipariş"}</strong>
+                  <span style="color:var(--text-muted);font-size:0.82rem;margin-left:10px;">${dateStr}</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <strong style="font-size:1.05rem;">${formatPrice(o.total_amount)}</strong>
+                  <select class="status-select" data-order-code="${o.order_code}" data-source="${o._source}">
+                    ${statuses.map((s) => `<option value="${s}" ${(o.status || "Alındı") === s ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+              <div class="admin-order-grid">
+                <div class="admin-order-meta">
+                  <div><strong>Müşteri:</strong> ${o.customer_name || "-"}</div>
+                  <div><strong>Telefon:</strong> <a href="tel:${o.customer_phone || ""}">${o.customer_phone || "-"}</a> ${waPhone ? `• <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(`Merhaba ${o.customer_name || ""}, ${o.order_code} numaralı EA Technic Garage siparişiniz hakkında bilgi vermek istedik.`)}" target="_blank" rel="noopener noreferrer" style="color:#4ade80;font-weight:600;">WhatsApp'tan Yaz</a>` : ""}</div>
+                  <div><strong>E-posta:</strong> ${o.customer_email || "-"}</div>
+                  <div><strong>Adres:</strong> ${o.city || ""} — ${o.address || ""}</div>
+                  ${o.vehicle_vin ? `<div><strong>Araç / Şasi:</strong> ${o.vehicle_vin}</div>` : ""}
+                  <div><strong>Ödeme:</strong> ${o.payment_method || "-"}${o.note ? ` • Not: ${o.note}` : ""}</div>
+                </div>
+                <div class="admin-order-meta">
+                  <div style="margin-bottom:6px;"><strong>Sipariş Ürünleri:</strong></div>
+                  ${itemsHtml}
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      wrap.querySelectorAll(".status-select").forEach((sel) => {
+        sel.addEventListener("change", () => updateOrderStatus(sel.dataset.orderCode, sel.value, sel.dataset.source));
+      });
+    }
+
+    async function updateOrderStatus(orderCode, newStatus, source) {
+      const target = allOrders.find((o) => o.order_code === orderCode);
+      if (target) target.status = newStatus;
+
+      if (source === "supabase") {
+        const client = getClient();
+        if (client) {
+          const { error } = await client
+            .from("orders")
+            .update({ status: newStatus })
+            .eq("order_code", orderCode);
+          if (error) {
+            showToast("Durum Supabase'de güncellenemedi (yönetici yetkisini kontrol edin).");
+            return;
+          }
+        }
+      } else {
+        const local = loadLocalOrders();
+        const item = local.find((o) => o.order_code === orderCode);
+        if (item) {
+          item.status = newStatus;
+          saveLocalOrders(local);
+        }
+      }
+
+      renderKpis();
+      showToast(`${orderCode} durumu "${newStatus}" olarak güncellendi.`);
+    }
+
+    function renderMembers() {
+      const tbody = document.getElementById("adminMembersBody");
+      const map = new Map();
+
+      allProfiles.forEach((p) => {
+        const key = (p.email || p.id || "").toLowerCase();
+        if (!key) return;
+        map.set(key, {
+          name: p.full_name || "-",
+          email: p.email || "-",
+          contact: "-",
+          count: 0,
+          total: 0
+        });
+      });
+
+      allOrders.forEach((o) => {
+        const key = (o.customer_email || o.customer_phone || "").toLowerCase();
+        if (!key) return;
+        const cur = map.get(key) || {
+          name: o.customer_name || "-",
+          email: o.customer_email || "-",
+          contact: [o.customer_phone, o.city].filter(Boolean).join(" • "),
+          count: 0,
+          total: 0
+        };
+        if (cur.name === "-" && o.customer_name) cur.name = o.customer_name;
+        if (cur.contact === "-") cur.contact = [o.customer_phone, o.city].filter(Boolean).join(" • ");
+        cur.count += 1;
+        if (o.status !== "İptal") cur.total += Number(o.total_amount) || 0;
+        map.set(key, cur);
+      });
+
+      const list = Array.from(map.values());
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:32px;">Henüz kayıtlı üye veya müşteri bulunmuyor.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .map(
+          (m) => `
+        <tr>
+          <td><strong>${m.name}</strong></td>
+          <td>${m.email}</td>
+          <td style="color:var(--text-muted);">${m.contact || "-"}</td>
+          <td>${m.count}</td>
+          <td><strong>${formatPrice(m.total)}</strong></td>
+        </tr>
+      `
+        )
+        .join("");
+    }
+
+    function showDashboard(userEmail) {
+      document.getElementById("adminLoginScreen").hidden = true;
+      document.getElementById("adminDashboard").hidden = false;
+      document.getElementById("adminUserBadge").textContent = userEmail || "Yönetici";
+      loadDashboardData();
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const client = getClient();
+      if (client) {
+        try {
+          const { data } = await client.auth.getUser();
+          if (data && data.user) {
+            showDashboard(data.user.email);
+          }
+        } catch {}
+      }
+
+      document.getElementById("adminLoginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("adminEmail").value.trim();
+        const password = document.getElementById("adminPassword").value;
+        const msg = document.getElementById("adminLoginMsg");
+        const btn = document.getElementById("adminLoginBtn");
+
+        btn.disabled = true;
+        btn.textContent = "Giriş Yapılıyor...";
+        msg.hidden = true;
+
+        const c = getClient();
+        if (!c) {
+          msg.hidden = false;
+          msg.className = "status-banner is-error";
+          msg.textContent = "Bağlantı kurulamadı. Lütfen internet bağlantınızı kontrol edin.";
+          btn.disabled = false;
+          btn.textContent = "Panele Giriş Yap";
+          return;
+        }
+
+        const { data, error } = await c.auth.signInWithPassword({ email, password });
+        btn.disabled = false;
+        btn.textContent = "Panele Giriş Yap";
+
+        if (error) {
+          msg.hidden = false;
+          msg.className = "status-banner is-error";
+          msg.textContent = translateError(error.message);
+          return;
+        }
+
+        showDashboard(data.user?.email || email);
+      });
+
+      document.getElementById("adminLogoutBtn").addEventListener("click", async () => {
+        const c = getClient();
+        if (c) await c.auth.signOut();
+        window.location.reload();
+      });
+
+      document.getElementById("refreshAdminBtn").addEventListener("click", () => {
+        loadDashboardData();
+        showToast("Veriler yenilendi.");
+      });
+
+      document.getElementById("orderSearchInput").addEventListener("input", renderOrders);
+      document.getElementById("orderStatusFilter").addEventListener("change", renderOrders);
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const tab = btn.dataset.tab;
+          ["orders", "members", "settings"].forEach((id) => {
+            document.getElementById("tab-" + id).hidden = id !== tab;
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>

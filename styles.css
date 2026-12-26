@@ -405,12 +405,11 @@ select {
 /* Hero */
 .hero {
   position: relative;
-  padding: 54px 0 46px;
+  padding: 58px 0 50px;
   overflow: hidden;
   background:
-    radial-gradient(circle at 18% 20%, rgba(225, 29, 72, 0.16), transparent 46%),
-    radial-gradient(circle at 86% 12%, rgba(245, 158, 11, 0.1), transparent 38%),
-    linear-gradient(180deg, #0f1420 0%, var(--bg) 100%);
+    linear-gradient(100deg, rgba(11, 14, 20, 0.93) 0%, rgba(11, 14, 20, 0.78) 54%, rgba(11, 14, 20, 0.88) 100%),
+    url("images/hero-garage.jpg") center / cover no-repeat;
   border-bottom: 1px solid var(--border);
 }
 
@@ -873,23 +872,41 @@ select {
 
 .product-visual {
   position: relative;
-  height: 165px;
-  background:
-    radial-gradient(circle at 75% 25%, rgba(225, 29, 72, 0.16), transparent 55%),
-    linear-gradient(145deg, #161f33, #0e131f);
-  display: grid;
-  place-items: center;
+  height: 196px;
+  background: #0e131f;
+  overflow: hidden;
   border-bottom: 1px solid var(--border);
-  padding: 18px;
+}
+
+.product-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.product-card:hover .product-img {
+  transform: scale(1.05);
+}
+
+.product-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 14, 20, 0.45) 0%, transparent 45%, rgba(11, 14, 20, 0.25) 100%);
+  pointer-events: none;
 }
 
 .product-brand-pill {
   position: absolute;
   top: 12px;
   left: 12px;
+  z-index: 2;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(11, 14, 20, 0.78);
+  background: rgba(11, 14, 20, 0.82);
+  backdrop-filter: blur(6px);
   border: 1px solid var(--border-strong);
   font-size: 0.72rem;
   font-weight: 700;
@@ -900,9 +917,12 @@ select {
   position: absolute;
   top: 12px;
   right: 12px;
+  z-index: 2;
   padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(34, 197, 94, 0.15);
+  background: rgba(11, 14, 20, 0.82);
+  backdrop-filter: blur(6px);
+  border: 1px solid rgba(34, 197, 94, 0.4);
   color: #86efac;
   font-size: 0.72rem;
   font-weight: 600;

@@ -232,6 +232,17 @@ const PRODUCTS = [
   }
 ];
 
+const CATEGORY_IMAGES = {
+  Motor: "images/part-engine.jpg",
+  "Fren Sistemi": "images/part-brake.jpg",
+  Filtreler: "images/part-filter.jpg",
+  Elektrik: "images/part-electric.jpg",
+  "Süspansiyon": "images/part-suspension.jpg",
+  Debriyaj: "images/part-clutch.jpg",
+  "Soğutma": "images/part-cooling.jpg",
+  Aksesuar: "images/part-accessory.jpg"
+};
+
 const CATEGORY_ICONS = {
   Motor: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10h10v7H7z"/><path d="M4 12h3"/><path d="M17 12h3"/><path d="M10 10V7h4v3"/><path d="M9 7h6"/><path d="M4 9v6"/><path d="M20 9v6"/></svg>`,
   "Fren Sistemi": `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3"/><path d="M21 12h-3"/></svg>`,
@@ -524,9 +535,7 @@ function renderProducts() {
         <div class="product-visual">
           <span class="product-brand-pill">${p.brand}</span>
           <span class="product-stock-pill">${p.inStock ? "Stokta" : "Tükendi"}</span>
-          <div style="color:#fb7185;transform:scale(2.1);opacity:0.9;">
-            ${CATEGORY_ICONS[p.category] || ""}
-          </div>
+          <img src="${CATEGORY_IMAGES[p.category] || "images/part-engine.jpg"}" alt="${p.brand} ${p.name}" loading="lazy" class="product-img">
         </div>
         <div class="product-body">
           <span class="product-cat">${p.category}</span>

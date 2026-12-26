@@ -7,7 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="stylesheet" href="styles.css?v=4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
 <body class="auth-page">
@@ -51,6 +54,23 @@
       ? "index.html?checkout=1"
       : "index.html";
 
+    function translateAuthError(message) {
+      const m = (message || "").toLowerCase();
+      if (m.includes("invalid login credentials")) {
+        return "E-posta adresi veya şifre hatalı. Lütfen kontrol edip tekrar deneyin.";
+      }
+      if (m.includes("email not confirmed")) {
+        return "E-posta adresiniz henüz doğrulanmamış. Lütfen gelen kutunuzdaki onay bağlantısına tıklayın.";
+      }
+      if (m.includes("too many requests") || m.includes("rate limit")) {
+        return "Çok fazla deneme yaptınız. Lütfen birkaç dakika bekleyip tekrar deneyin.";
+      }
+      if (m.includes("invalid email")) {
+        return "Lütfen geçerli bir e-posta adresi girin.";
+      }
+      return "Giriş yapılamadı. Lütfen e-posta ve şifrenizi kontrol edip tekrar deneyin.";
+    }
+
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("loginEmail").value.trim();
@@ -63,7 +83,7 @@
         const { error } = await client.auth.signInWithPassword({ email, password });
         if (error) {
           msg.className = "status-banner is-error";
-          msg.textContent = "Giriş başarısız: " + error.message;
+          msg.textContent = translateAuthError(error.message);
           return;
         }
         msg.className = "status-banner";
