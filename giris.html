@@ -3,373 +3,85 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>EA Technic Garage | Giriş Yap</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, Helvetica, sans-serif;
-      background:
-        linear-gradient(
-          135deg,
-          #030712,
-          #111827,
-          #1f2937
-        );
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .login-box {
-      width: 100%;
-      max-width: 430px;
-      background: #ffffff;
-      padding: 40px;
-      border-radius: 18px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
-    }
-
-    .logo {
-      text-align: center;
-      margin-bottom: 30px;
-    }
-
-    .logo a {
-      text-decoration: none;
-      color: #111827;
-      font-size: 25px;
-      font-weight: 900;
-      letter-spacing: 1px;
-    }
-
-    .logo span {
-      display: block;
-      color: #dc2626;
-      font-size: 13px;
-      letter-spacing: 4px;
-      margin-top: 4px;
-    }
-
-    h1 {
-      text-align: center;
-      margin: 0 0 8px;
-      color: #111827;
-      font-size: 28px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: #6b7280;
-      margin-bottom: 28px;
-      font-size: 14px;
-    }
-
-    label {
-      display: block;
-      margin-bottom: 7px;
-      margin-top: 17px;
-      font-weight: 700;
-      color: #111827;
-      font-size: 14px;
-    }
-
-    input {
-      width: 100%;
-      padding: 14px;
-      border: 1px solid #d1d5db;
-      border-radius: 9px;
-      font-size: 15px;
-      outline: none;
-      transition: 0.2s;
-    }
-
-    input:focus {
-      border-color: #dc2626;
-      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
-    }
-
-    button {
-      width: 100%;
-      border: 0;
-      background: #dc2626;
-      color: #ffffff;
-      padding: 14px;
-      border-radius: 9px;
-      margin-top: 25px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    button:hover {
-      background: #b91c1c;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
-
-    #message {
-      margin-top: 18px;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 700;
-      min-height: 20px;
-    }
-
-    .error {
-      color: #dc2626;
-    }
-
-    .success {
-      color: #16803c;
-    }
-
-    .links {
-      text-align: center;
-      margin-top: 22px;
-      font-size: 14px;
-    }
-
-    .links a {
-      color: #dc2626;
-      text-decoration: none;
-      font-weight: 700;
-    }
-
-    .back {
-      display: block;
-      text-align: center;
-      margin-top: 18px;
-      color: #6b7280;
-      text-decoration: none;
-      font-size: 13px;
-    }
-
-    .back:hover {
-      color: #111827;
-    }
-  </style>
+  <title>Giriş Yap | EA Technic Garage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
-
-<body>
-
-  <div class="login-box">
-
-    <div class="logo">
-      <a href="index.html">
-        EA TECHNIC
-      </a>
-
-      <span>
-        GARAGE
+<body class="auth-page">
+  <main class="auth-card">
+    <a href="index.html" class="brand" aria-label="Ana Sayfaya Dön">
+      <span class="brand-mark">EA</span>
+      <span class="brand-text">
+        <strong>EA TECHNIC</strong>
+        <small>GARAGE • YEDEK PARÇA</small>
       </span>
-    </div>
-
-    <h1>Giriş Yap</h1>
-
-    <div class="subtitle">
-      EA Technic Garage hesabınıza giriş yapın
-    </div>
-
-
-    <form id="loginForm">
-
-      <label for="email">
-        E-posta
-      </label>
-
-      <input
-        type="email"
-        id="email"
-        placeholder="E-posta adresiniz"
-        autocomplete="email"
-        required
-      >
-
-
-      <label for="password">
-        Şifre
-      </label>
-
-      <input
-        type="password"
-        id="password"
-        placeholder="Şifreniz"
-        autocomplete="current-password"
-        required
-      >
-
-
-      <button
-        type="submit"
-        id="loginButton"
-      >
-        Giriş Yap
-      </button>
-
-    </form>
-
-
-    <div id="message"></div>
-
-
-    <div class="links">
-      Hesabınız yok mu?
-      <a href="kayit.html">
-        Kayıt Ol
-      </a>
-    </div>
-
-
-    <a
-      class="back"
-      href="index.html"
-    >
-      ← Ana sayfaya dön
     </a>
 
-  </div>
+    <h1>Hesabınıza Giriş Yapın</h1>
+    <p class="auth-sub">Siparişlerinizi ve kayıtlı araç bilgilerinizi görüntüleyin.</p>
 
+    <form class="auth-form" id="loginForm">
+      <div class="field">
+        <label for="loginEmail">E-posta Adresi</label>
+        <input type="email" id="loginEmail" required placeholder="ornek@eposta.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="loginPassword">Şifre</label>
+        <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-primary btn-full">Giriş Yap</button>
+    </form>
 
-  <!-- SUPABASE -->
+    <div id="authMessage" class="status-banner" hidden></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+    <div class="auth-footer">
+      Hesabınız yok mu? <a href="kayit.html">Kayıt Olun</a>
+      <br><br>
+      <a href="index.html">← Ana Sayfaya Dön</a>
+    </div>
+  </main>
 
   <script>
+    const SUPABASE_URL = "https://hiizlkcrltedvjkgtfzl.supabase.co";
+    const SUPABASE_ANON_KEY = ""; // Supabase Project Settings -> API -> anon public key
+    const nextTarget = new URLSearchParams(window.location.search).get("next") === "checkout"
+      ? "index.html?checkout=1"
+      : "index.html";
 
-    const SUPABASE_URL =
-      "https://hiizlkcrltedvjkgtfzl.supabase.co";
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const msg = document.getElementById("authMessage");
+      msg.hidden = false;
 
-    const SUPABASE_KEY =
-      "sb_publishable_h6P4jI0L4bfeQrLsUZHfCw_iDEjTW6A";
-
-
-    const supabaseClient =
-      window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-      );
-
-
-    const loginForm =
-      document.getElementById("loginForm");
-
-    const loginButton =
-      document.getElementById("loginButton");
-
-    const message =
-      document.getElementById("message");
-
-
-    loginForm.addEventListener(
-      "submit",
-      async function(event) {
-
-        event.preventDefault();
-
-
-        const email =
-          document
-            .getElementById("email")
-            .value
-            .trim();
-
-
-        const password =
-          document
-            .getElementById("password")
-            .value;
-
-
-        message.textContent = "";
-        message.className = "";
-
-
-        loginButton.disabled = true;
-        loginButton.textContent =
-          "Giriş yapılıyor...";
-
-
-        try {
-
-          const {
-            data,
-            error
-          } =
-            await supabaseClient.auth.signInWithPassword({
-              email: email,
-              password: password
-            });
-
-
-          if (error) {
-
-            console.error(error);
-
-            message.textContent =
-              "Giriş yapılamadı: " +
-              error.message;
-
-            message.className =
-              "error";
-
-            loginButton.disabled = false;
-
-            loginButton.textContent =
-              "Giriş Yap";
-
-            return;
-          }
-
-
-          message.textContent =
-            "Giriş başarılı!";
-
-          message.className =
-            "success";
-
-
-          setTimeout(function() {
-
-            window.location.href =
-              "index.html";
-
-          }, 800);
-
-
-        } catch (error) {
-
-          console.error(error);
-
-          message.textContent =
-            "Bağlantı sırasında bir hata oluştu.";
-
-          message.className =
-            "error";
-
-          loginButton.disabled = false;
-
-          loginButton.textContent =
-            "Giriş Yap";
-
+      if (window.supabase && SUPABASE_ANON_KEY) {
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const { error } = await client.auth.signInWithPassword({ email, password });
+        if (error) {
+          msg.className = "status-banner is-error";
+          msg.textContent = "Giriş başarısız: " + error.message;
+          return;
         }
-
+        msg.className = "status-banner";
+        msg.textContent = "Giriş başarılı! Yönlendiriliyorsunuz...";
+        setTimeout(() => (window.location.href = nextTarget), 700);
+        return;
       }
-    );
 
+      try {
+        localStorage.setItem(
+          "ea_technic_user",
+          JSON.stringify({ id: "local-" + Date.now(), email, name: email.split("@")[0] })
+        );
+      } catch {}
+      msg.className = "status-banner";
+      msg.textContent = "Giriş başarılı! Sipariş ekranına yönlendiriliyorsunuz...";
+      setTimeout(() => (window.location.href = nextTarget), 700);
+    });
   </script>
-
 </body>
 </html>

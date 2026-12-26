@@ -1,1577 +1,591 @@
-```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>EA Technic Garage | Online Yedek Parça</title>
-
-  <meta
-    name="description"
-    content="EA Technic Garage - Otomotiv yedek parça, araç uyumlu ürünler ve güvenli alışveriş."
-  >
-
+  <title>EA Technic Garage | Online Oto Yedek Parça</title>
+  <meta name="description" content="EA Technic Garage — Orijinal ve OEM oto yedek parça, araç seçici, şasi no ile parça sorgulama ve hızlı WhatsApp sipariş.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="script.js" defer></script>
 </head>
-
 <body>
-
-  <!-- =====================================================
-       ÜST BİLGİ BAR
-  ====================================================== -->
-
+  <!-- Top Announcement Bar -->
   <div class="topbar">
     <div class="container topbar-inner">
-
-      <span>EA TECHNIC GARAGE</span>
-
-      <div class="topbar-right">
-        <span>✓ Güvenli Alışveriş</span>
-        <span>✓ Hızlı Kargo</span>
-        <span>✓ Teknik Destek</span>
+      <div class="topbar-left">
+        <span class="badge-dot"></span>
+        <span>1.500 ₺ üzeri siparişlerde <strong>Ücretsiz Kargo</strong></span>
       </div>
-
+      <div class="topbar-right">
+        <a href="tel:+905435038857" class="topbar-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          0543 503 88 57
+        </a>
+        <a href="https://wa.me/905435038857?text=Merhaba%2C%20yedek%20par%C3%A7a%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" class="topbar-link topbar-wa">
+          WhatsApp Destek
+        </a>
+        <a href="https://www.instagram.com/eatechnicgarage?gwpx=NzVtMnQwc3EwdHYw" target="_blank" rel="noopener noreferrer" class="topbar-link" data-social="instagram">
+          Instagram
+        </a>
+      </div>
     </div>
   </div>
 
-
-  <!-- =====================================================
-       HEADER
-  ====================================================== -->
-
-  <header class="main-header">
-
+  <!-- Main Sticky Header -->
+  <header class="main-header" id="top">
     <div class="container header-inner">
-
-      <!-- LOGO -->
-
-      <a href="index.html" class="brand">
-
-        <div class="brand-main">
-          EA TECHNIC
-        </div>
-
-        <div class="brand-sub">
-          GARAGE
-        </div>
-
+      <a href="#top" class="brand" aria-label="EA Technic Garage Ana Sayfa">
+        <span class="brand-mark">EA</span>
+        <span class="brand-text">
+          <strong>EA TECHNIC</strong>
+          <small>GARAGE • YEDEK PARÇA</small>
+        </span>
       </a>
 
-
-      <!-- ANA ARAMA -->
-
-      <div class="header-search">
-
-        <input
-          type="search"
-          id="mainSearch"
-          placeholder="Yedek parça, marka veya parça numarası ara..."
-          autocomplete="off"
-        >
-
-        <button
-          type="button"
-          onclick="searchProducts()"
-          aria-label="Ara"
-        >
-          🔍
+      <form class="header-search" id="headerSearchForm" role="search">
+        <input type="search" id="headerSearchInput" placeholder="Parça adı, OEM kodu veya marka ara (örn: Bosch, Balata)..." autocomplete="off">
+        <button type="submit" aria-label="Parça Ara">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         </button>
-
-      </div>
-
-
-      <!-- HESAP -->
+      </form>
 
       <div class="header-actions">
+        <div id="accountButton" class="account-slot">
+          <a href="giris.html" class="btn-ghost">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span class="action-label">Giriş Yap</span>
+          </a>
+        </div>
 
-        <a href="giris.html" id="accountButton" class="header-action">
-          <span class="action-icon">👤</span>
-
-          <span>
-            <small>Hesabım</small>
-            <strong>Giriş Yap</strong>
-          </span>
-        </a>
-
-
-        <!-- SEPET -->
-
-        <button
-          type="button"
-          class="header-action cart-header"
-          onclick="showCart()"
-        >
-
-          <span class="action-icon">🛒</span>
-
-          <span>
-            <small>Sepetim</small>
-            <strong>
-              <span id="cartCount">0</span> Ürün
-            </strong>
-          </span>
-
+        <button type="button" class="btn-cart" id="cartToggleBtn" aria-label="Sepetim">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+          <span class="action-label">Sepetim</span>
+          <span class="cart-badge" id="cartCount">0</span>
         </button>
 
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menüyü Aç" aria-expanded="false">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
       </div>
-
     </div>
 
+    <!-- Navigation Bar -->
+    <nav class="main-nav" id="mainNav" aria-label="Ana Menü">
+      <div class="container nav-inner">
+        <a href="#arac-sec" class="nav-link">Araç Seç</a>
+        <a href="#sasi-ara" class="nav-link">Şasi (VIN) Sorgula</a>
+        <a href="#kategoriler" class="nav-link">Kategoriler</a>
+        <a href="#urunler" class="nav-link">Ürünler</a>
+        <a href="#markalar" class="nav-link">Markalar</a>
+        <a href="#hakkimizda" class="nav-link">Hakkımızda</a>
+        <a href="#iletisim" class="nav-link">İletişim</a>
+      </div>
+    </nav>
   </header>
 
-
-  <!-- =====================================================
-       ANA MENÜ
-  ====================================================== -->
-
-  <nav class="main-nav">
-
-    <div class="container nav-inner">
-
-      <a href="#urunler">
-        TÜM ÜRÜNLER
-      </a>
-
-      <a href="#kategoriler">
-        KATEGORİLER
-      </a>
-
-      <a href="#markalar">
-        MARKALAR
-      </a>
-
-      <a href="#arac-bul">
-        ARACIMA UYGUN PARÇA
-      </a>
-
-      <a href="#kampanyalar">
-        KAMPANYALAR
-      </a>
-
-      <a href="#hakkimizda">
-        HAKKIMIZDA
-      </a>
-
-      <a href="#iletisim">
-        İLETİŞİM
-      </a>
-
-    </div>
-
-  </nav>
-
-
   <main>
-
-
-    <!-- =====================================================
-         HERO / ANA ARAMA
-    ====================================================== -->
-
-    <section class="hero-shop">
-
-      <div class="container hero-inner">
-
-        <div class="hero-copy">
-
-          <span class="hero-label">
-            EA TECHNIC GARAGE
-          </span>
-
-          <h1>
-            Aracınız için
-            <strong>doğru yedek parçayı</strong>
-            kolayca bulun.
-          </h1>
-
-          <p>
-            Marka, model ve araç bilgilerinizi seçin;
-            aracınıza uygun parçaları hızlıca keşfedin.
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="hero-pill">
+            <span class="pill-indicator"></span>
+            %100 Uyumlu Orijinal &amp; OEM Yedek Parçalar
+          </div>
+          <h1>Aracınız İçin Doğru Parçayı <span>Saniyeler İçinde</span> Bulun.</h1>
+          <p class="hero-subtitle">
+            Motor, fren, filtre, süspansiyon ve elektrik gruplarında güvenilir markalar. Araç bilgilerinizi veya 17 haneli şasi numaranızı girerek tam uyumlu parçaları hemen listeleyin.
           </p>
 
+          <form class="hero-search" id="heroSearchForm">
+            <div class="hero-search-input-wrap">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="heroSearchInput" placeholder="Parça adı, araç modeli veya OEM numarası yazın..." autocomplete="off">
+            </div>
+            <button type="submit" class="btn-primary">Parça Ara</button>
+          </form>
 
-          <div class="hero-search">
-
-            <input
-              type="search"
-              id="heroSearch"
-              placeholder="Parça adı veya OEM numarası..."
-            >
-
-            <button
-              type="button"
-              onclick="searchProductsFromHero()"
-            >
-              PARÇA ARA
-            </button>
-
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong>12+</strong>
+              <span>Global Marka</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <strong>Türkiye Geneli</strong>
+              <span>Güvenli Kargo</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <strong>7/24</strong>
+              <span>WhatsApp Destek</span>
+            </div>
           </div>
-
-
-          <div class="hero-links">
-
-            <a href="#arac-bul">
-              🚗 Aracımı seçerek ara
-            </a>
-
-            <a href="#sasi-ara">
-              🔢 Şasi numarası ile ara
-            </a>
-
-          </div>
-
         </div>
 
-
-        <div class="hero-card">
-
-          <div class="hero-card-icon">
-            🚘
+        <aside class="hero-card">
+          <div class="hero-card-header">
+            <span class="hero-card-tag">Hızlı İşlem</span>
+            <h2>Aracınıza Uygun Parçayı Bulun</h2>
+            <p>Marka, model ve motor tipine göre filtreleyin ya da şasi numaranızı WhatsApp üzerinden uzman ekibimize iletin.</p>
           </div>
-
-          <h2>
-            Aracınıza uygun parçayı bulun
-          </h2>
-
-          <p>
-            Marka ve model bilgilerinizi seçerek
-            uyumlu ürünleri görüntüleyin.
-          </p>
-
-          <a
-            href="#arac-bul"
-            class="hero-card-button"
-          >
-            Araç Seç
-          </a>
-
-        </div>
-
+          <div class="hero-card-actions">
+            <a href="#arac-sec" class="btn-primary btn-full">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+              Araç Seçerek Başla
+            </a>
+            <a href="#sasi-ara" class="btn-secondary btn-full">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="12" x="3" y="6" rx="2"/><path d="M7 10h2"/><path d="M11 10h6"/><path d="M7 14h10"/></svg>
+              Şasi (VIN) ile Sorgula
+            </a>
+            <a href="https://wa.me/905435038857?text=Merhaba%2C%20arac%C4%B1m%20i%C3%A7in%20par%C3%A7a%20sorgulamak%20istiyorum." target="_blank" rel="noopener noreferrer" class="btn-whatsapp btn-full">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              WhatsApp ile Uzmana Sor
+            </a>
+          </div>
+        </aside>
       </div>
-
     </section>
 
-
-    <!-- =====================================================
-         HIZLI GÜVEN BİLGİLERİ
-    ====================================================== -->
-
-    <section class="trust-section">
-
+    <!-- Trust Badges -->
+    <section class="trust-strip">
       <div class="container trust-grid">
-
         <div class="trust-item">
-
           <div class="trust-icon">
-            🔒
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
           </div>
-
           <div>
-            <strong>
-              Güvenli Alışveriş
-            </strong>
-
-            <span>
-              Güvenli ödeme altyapısı
-            </span>
+            <h3>%100 Orijinal Garanti</h3>
+            <p>Faturalı ve üretici garantili parçalar</p>
           </div>
-
         </div>
-
-
         <div class="trust-item">
-
           <div class="trust-icon">
-            🚚
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
           </div>
-
           <div>
-            <strong>
-              Hızlı Kargo
-            </strong>
-
-            <span>
-              Siparişlerinizi hızlı gönderiyoruz
-            </span>
+            <h3>Güvenli Kargo</h3>
+            <p>Türkiye geneline özenli paketleme ve teslimat</p>
           </div>
-
         </div>
-
-
         <div class="trust-item">
-
           <div class="trust-icon">
-            ⚙️
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
           </div>
-
           <div>
-            <strong>
-              Doğru Uyumluluk
-            </strong>
-
-            <span>
-              Aracınıza uygun parçaları bulun
-            </span>
+            <h3>Şasi Uyum Kontrolü</h3>
+            <p>Sipariş öncesi ücretsiz parça doğrulama</p>
           </div>
-
         </div>
-
-
         <div class="trust-item">
-
           <div class="trust-icon">
-            📞
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           </div>
-
           <div>
-            <strong>
-              Teknik Destek
-            </strong>
-
-            <span>
-              Parça seçiminde yanınızdayız
-            </span>
+            <h3>Uzman Teknik Destek</h3>
+            <p>Telefon ve WhatsApp ile anında yanıt</p>
           </div>
-
         </div>
-
       </div>
-
     </section>
 
-
-    <!-- =====================================================
-         ARAÇ BUL
-    ====================================================== -->
-
-    <section
-      class="vehicle-section"
-      id="arac-bul"
-    >
-
+    <!-- Vehicle Selector -->
+    <section id="arac-sec" class="section">
       <div class="container">
-
-        <div class="section-heading centered">
-
-          <span>
-            ARAÇ SEÇİCİ
-          </span>
-
-          <h2>
-            Aracınıza uygun parçaları bulun
-          </h2>
-
-          <p>
-            Aracınızın bilgilerini seçin ve uygun ürünleri
-            daha hızlı görüntüleyin.
-          </p>
-
-        </div>
-
-
-        <div class="vehicle-box">
-
-          <div class="vehicle-step">
-            <small>1</small>
-            <span>Marka</span>
+        <div class="panel-card">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Araç Uyumluluk Filtresi</span>
+              <h2>Aracınıza Göre Parça Bulun</h2>
+            </div>
+            <button type="button" class="btn-link" id="resetVehicleBtn">Seçimi Temizle</button>
           </div>
 
-          <select id="brand">
+          <form class="vehicle-form" id="vehicleForm">
+            <div class="field">
+              <label for="vehicleBrand">Marka</label>
+              <select id="vehicleBrand">
+                <option value="">Marka Seçiniz</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vehicleModel">Model</label>
+              <select id="vehicleModel" disabled>
+                <option value="">Önce Marka Seçiniz</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vehicleYear">Model Yılı</label>
+              <select id="vehicleYear">
+                <option value="">Tüm Yıllar</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="vehicleEngine">Motor Tipi</label>
+              <select id="vehicleEngine">
+                <option value="">Tüm Motorlar</option>
+              </select>
+            </div>
+            <div class="field field-submit">
+              <button type="submit" class="btn-primary btn-full">Parçaları Bul</button>
+            </div>
+          </form>
 
-            <option value="">
-              Marka seçiniz
-            </option>
-
-            <option value="BMW">
-              BMW
-            </option>
-
-            <option value="Mercedes-Benz">
-              Mercedes-Benz
-            </option>
-
-            <option value="Volkswagen">
-              Volkswagen
-            </option>
-
-            <option value="Audi">
-              Audi
-            </option>
-
-            <option value="Renault">
-              Renault
-            </option>
-
-            <option value="Fiat">
-              Fiat
-            </option>
-
-            <option value="Ford">
-              Ford
-            </option>
-
-            <option value="Peugeot">
-              Peugeot
-            </option>
-
-            <option value="Citroën">
-              Citroën
-            </option>
-
-            <option value="Toyota">
-              Toyota
-            </option>
-
-            <option value="Opel">
-              Opel
-            </option>
-
-            <option value="Hyundai">
-              Hyundai
-            </option>
-
-            <option value="Kia">
-              Kia
-            </option>
-
-            <option value="Volvo">
-              Volvo
-            </option>
-
-          </select>
-
-
-          <select id="model">
-
-            <option value="">
-              Model seçiniz
-            </option>
-
-            <option>
-              3 Serisi
-            </option>
-
-            <option>
-              5 Serisi
-            </option>
-
-            <option>
-              C Serisi
-            </option>
-
-            <option>
-              E Serisi
-            </option>
-
-            <option>
-              Golf
-            </option>
-
-            <option>
-              Passat
-            </option>
-
-            <option>
-              A3
-            </option>
-
-            <option>
-              A4
-            </option>
-
-            <option>
-              Clio
-            </option>
-
-            <option>
-              Megane
-            </option>
-
-            <option>
-              Egea
-            </option>
-
-            <option>
-              Focus
-            </option>
-
-            <option>
-              Astra
-            </option>
-
-          </select>
-
-
-          <select id="year">
-
-            <option value="">
-              Yıl seçiniz
-            </option>
-
-            <option>2026</option>
-            <option>2025</option>
-            <option>2024</option>
-            <option>2023</option>
-            <option>2022</option>
-            <option>2021</option>
-            <option>2020</option>
-            <option>2019</option>
-            <option>2018</option>
-            <option>2017</option>
-            <option>2016</option>
-            <option>2015</option>
-            <option>2014</option>
-            <option>2013</option>
-            <option>2012</option>
-            <option>2011</option>
-            <option>2010</option>
-
-          </select>
-
-
-          <select id="engine">
-
-            <option value="">
-              Motor seçiniz
-            </option>
-
-            <option>
-              1.2 Benzin
-            </option>
-
-            <option>
-              1.4 Benzin
-            </option>
-
-            <option>
-              1.5 Dizel
-            </option>
-
-            <option>
-              1.6 Dizel
-            </option>
-
-            <option>
-              2.0 Dizel
-            </option>
-
-            <option>
-              2.0 Benzin
-            </option>
-
-          </select>
-
-
-          <button
-            type="button"
-            onclick="findParts()"
-          >
-            PARÇALARI BUL
-          </button>
-
+          <div id="vehicleMessage" class="status-banner" hidden></div>
         </div>
-
-
-        <div
-          id="vehicleMessage"
-          class="vehicle-message"
-        ></div>
-
       </div>
-
     </section>
 
-
-    <!-- =====================================================
-         ŞASİ NUMARASI
-    ====================================================== -->
-
-    <section
-      class="vin-section"
-      id="sasi-ara"
-    >
-
+    <!-- VIN / Chassis Search -->
+    <section id="sasi-ara" class="section section-compact">
       <div class="container">
-
-        <div class="vin-box">
-
-          <div>
-
-            <span class="section-label">
-              HIZLI PARÇA ARAMA
-            </span>
-
-            <h2>
-              Şasi / VIN numarası ile ara
-            </h2>
-
-            <p>
-              Aracınızın şasi numarasını girerek
-              uygun parça konusunda destek alın.
-            </p>
-
+        <div class="vin-banner">
+          <div class="vin-info">
+            <span class="eyebrow">17 Haneli Şasi (VIN) Sorgulama</span>
+            <h2>Parçanın Uyumundan Emin Değil misiniz?</h2>
+            <p>Ruhsatınızdaki 17 haneli şasi numarasını girin; aracınızın markasını otomatik tanımlayalım ve uyumlu parçaları gösterelim.</p>
           </div>
-
-
-          <div class="vin-form">
-
-            <input
-              type="text"
-              id="vinNumber"
-              maxlength="17"
-              placeholder="17 haneli şasi numarası"
-            >
-
-            <button
-              type="button"
-              onclick="searchVin()"
-            >
-              ARA
-            </button>
-
-          </div>
-
+          <form class="vin-form" id="vinForm">
+            <input type="text" id="vinInput" maxlength="17" placeholder="Örn: WBA3A5C51DF358912" aria-label="17 Haneli Şasi Numarası" autocomplete="off">
+            <button type="submit" class="btn-primary">Sorgula</button>
+          </form>
+          <div id="vinMessage" class="status-banner" hidden></div>
         </div>
-
       </div>
-
     </section>
 
-
-    <!-- =====================================================
-         KATEGORİLER
-    ====================================================== -->
-
-    <section
-      class="section"
-      id="kategoriler"
-    >
-
+    <!-- Categories -->
+    <section id="kategoriler" class="section">
       <div class="container">
-
-        <div class="section-heading">
-
+        <div class="section-head">
           <div>
-
-            <span>
-              KATEGORİLER
-            </span>
-
-            <h2>
-              İhtiyacınız olan parçayı bulun
-            </h2>
-
+            <span class="eyebrow">Ürün Grupları</span>
+            <h2>Kategoriler</h2>
           </div>
+          <button type="button" class="btn-link" id="showAllFromCat">Tüm Kategoriler</button>
+        </div>
 
-          <a href="#urunler">
-            Tüm ürünleri gör →
+        <div class="category-grid" id="categoryGrid"></div>
+      </div>
+    </section>
+
+    <!-- Products -->
+    <section id="urunler" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Katalog</span>
+            <h2>Öne Çıkan Yedek Parçalar</h2>
+          </div>
+          <div class="products-toolbar">
+            <span class="result-count" id="resultCount"></span>
+            <button type="button" class="btn-secondary btn-sm" id="resetFiltersBtn">Tümünü Göster</button>
+          </div>
+        </div>
+
+        <div class="active-filters" id="activeFilters" hidden></div>
+        <div class="product-grid" id="productGrid"></div>
+      </div>
+    </section>
+
+    <!-- Brands -->
+    <section id="markalar" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Orijinal Ekipman Üreticileri</span>
+            <h2>Çalıştığımız Markalar</h2>
+          </div>
+          <span class="section-hint">Markaya tıklayarak o markanın ürünlerini listeleyin</span>
+        </div>
+
+        <div class="brand-grid" id="brandGrid"></div>
+      </div>
+    </section>
+
+    <!-- Campaign Banner -->
+    <section class="section section-compact">
+      <div class="container">
+        <div class="campaign-card">
+          <div>
+            <span class="eyebrow">Periyodik Bakım Fırsatı</span>
+            <h2>Filtre &amp; Fren Bakım Setlerinde Özel Fiyatlar</h2>
+            <p>Aracınıza özel bakım paketi hazırlatalım; şasi numaranızı WhatsApp'tan gönderin, 5 dakikada fiyat teklifi alın.</p>
+          </div>
+          <a href="https://wa.me/905435038857?text=Merhaba%2C%20periyodik%20bak%C4%B1m%20seti%20i%C3%A7in%20fiyat%20teklifi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" class="btn-whatsapp">
+            WhatsApp'tan Teklif Al
           </a>
-
         </div>
-
-
-        <div class="category-grid">
-
-
-          <button
-            class="category-card"
-            onclick="filterProducts('Motor')"
-          >
-
-            <div class="category-icon">
-              ⚙️
-            </div>
-
-            <strong>
-              Motor
-            </strong>
-
-            <span>
-              Motor parçaları
-            </span>
-
-          </button>
-
-
-          <button
-            class="category-card"
-            onclick="filterProducts('Fren')"
-          >
-
-            <div class="category-icon">
-              🛑
-            </div>
-
-            <strong>
-              Fren Sistemi
-            </strong>
-
-            <span>
-              Balata, disk ve fren parçaları
-            </span>
-
-          </button>
-
-
-          <button
-            class="category-card"
-            onclick="filterProducts('Filtre')"
-          >
-
-            <div class="category-icon">
-              🔧
-            </div>
-
-            <strong>
-              Filtreler
-            </strong>
-
-            <span>
-              Yağ, hava ve polen filtreleri
-            </span>
-
-          </button>
-
-
-          <button
-            class="category-card"
-            onclick="filterProducts('Elektrik')"
-          >
-
-            <div class="category-icon">
-              💡
-            </div>
-
-            <strong>
-              Elektrik
-            </strong>
-
-            <span>
-              Akü, ampul ve sensörler
-            </span>
-
-          </button>
-
-
-          <button
-            class="category-card"
-            onclick="filterProducts('Süspansiyon')"
-          >
-
-            <div class="category-icon">
-              🔩
-            </div>
-
-            <strong>
-              Süspansiyon
-            </strong>
-
-            <span>
-              Amortisör ve yürüyen aksam
-            </span>
-
-          </button>
-
-
-          <button
-            class="category-card"
-            onclick="filterProducts('Debriyaj')"
-          >
-
-            <div class="category-icon">
-              ⚙️
-            </div>
-
-            <strong>
-              Debriyaj
-            </strong>
-
-            <span>
-              Debriyaj setleri ve parçaları
-            </span>
-
-          </button>
-
-
-          <button
-            class="category-card"
-            onclick="filterProducts('Soğutma')"
-          >
-
-            <div class="category-icon">
-              ❄️
-            </div>
-
-            <strong>
-              Soğutma
-            </strong>
-
-            <span>
-              Radyatör ve soğutma sistemi
-            </span>
-
-          </button>
-
-
-          <button
-            class="category-card"
-            onclick="filterProducts('Aksesuar')"
-          >
-
-            <div class="category-icon">
-              🚗
-            </div>
-
-            <strong>
-              Aksesuar
-            </strong>
-
-            <span>
-              Araç aksesuarları
-            </span>
-
-          </button>
-
-        </div>
-
       </div>
-
     </section>
 
-
-    <!-- =====================================================
-         ÜRÜNLER
-    ====================================================== -->
-
-    <section
-      class="section products-section"
-      id="urunler"
-    >
-
-      <div class="container">
-
-        <div class="section-heading">
-
-          <div>
-
-            <span>
-              ÖNE ÇIKAN ÜRÜNLER
-            </span>
-
-            <h2>
-              Popüler yedek parçalar
-            </h2>
-
-          </div>
-
-
-          <button
-            type="button"
-            class="outline-button"
-            onclick="filterProducts('all')"
-          >
-            Tümünü Göster
-          </button>
-
-        </div>
-
-
-        <div
-          class="product-grid"
-          id="productGrid"
-        >
-
-
-          <!-- ÜRÜN 1 -->
-
-          <article
-            class="product-card"
-            data-category="Fren"
-          >
-
-            <div class="product-image">
-              🛑
-
-              <span class="stock-badge">
-                Stokta
-              </span>
-
-            </div>
-
-            <div class="product-content">
-
-              <span class="product-brand">
-                BOSCH
-              </span>
-
-              <h3>
-                Ön Fren Balatası Seti
-              </h3>
-
-              <p>
-                Birçok model ile uyumlu
-              </p>
-
-              <div class="product-meta">
-
-                <span>
-                  OEM uyumlu
-                </span>
-
-                <span>
-                  ✓ Stokta
-                </span>
-
-              </div>
-
-              <div class="product-bottom">
-
-                <strong>
-                  1.249,90 ₺
-                </strong>
-
-                <button
-                  type="button"
-                  onclick="addToCart('Ön Fren Balatası Seti', 1249.90)"
-                >
-                  Sepete Ekle
-                </button>
-
-              </div>
-
-            </div>
-
-          </article>
-
-
-          <!-- ÜRÜN 2 -->
-
-          <article
-            class="product-card"
-            data-category="Filtre"
-          >
-
-            <div class="product-image">
-              🔧
-
-              <span class="stock-badge">
-                Stokta
-              </span>
-
-            </div>
-
-            <div class="product-content">
-
-              <span class="product-brand">
-                MANN-FILTER
-              </span>
-
-              <h3>
-                Motor Yağ Filtresi
-              </h3>
-
-              <p>
-                Yüksek kaliteli filtrasyon
-              </p>
-
-              <div class="product-meta">
-
-                <span>
-                  OEM uyumlu
-                </span>
-
-                <span>
-                  ✓ Stokta
-                </span>
-
-              </div>
-
-              <div class="product-bottom">
-
-                <strong>
-                  389,90 ₺
-                </strong>
-
-                <button
-                  type="button"
-                  onclick="addToCart('Motor Yağ Filtresi', 389.90)"
-                >
-                  Sepete Ekle
-                </button>
-
-              </div>
-
-            </div>
-
-          </article>
-
-
-          <!-- ÜRÜN 3 -->
-
-          <article
-            class="product-card"
-            data-category="Debriyaj"
-          >
-
-            <div class="product-image">
-              ⚙️
-
-              <span class="stock-badge">
-                Stokta
-              </span>
-
-            </div>
-
-            <div class="product-content">
-
-              <span class="product-brand">
-                VALEO
-              </span>
-
-              <h3>
-                Komple Debriyaj Seti
-              </h3>
-
-              <p>
-                Uzun ömürlü performans
-              </p>
-
-              <div class="product-meta">
-
-                <span>
-                  OEM uyumlu
-                </span>
-
-                <span>
-                  ✓ Stokta
-                </span>
-
-              </div>
-
-              <div class="product-bottom">
-
-                <strong>
-                  4.799,90 ₺
-                </strong>
-
-                <button
-                  type="button"
-                  onclick="addToCart('Komple Debriyaj Seti', 4799.90)"
-                >
-                  Sepete Ekle
-                </button>
-
-              </div>
-
-            </div>
-
-          </article>
-
-
-          <!-- ÜRÜN 4 -->
-
-          <article
-            class="product-card"
-            data-category="Elektrik"
-          >
-
-            <div class="product-image">
-              💡
-
-              <span class="stock-badge">
-                Stokta
-              </span>
-
-            </div>
-
-            <div class="product-content">
-
-              <span class="product-brand">
-                OSRAM
-              </span>
-
-              <h3>
-                LED Far Ampulü
-              </h3>
-
-              <p>
-                Çift set
-              </p>
-
-              <div class="product-meta">
-
-                <span>
-                  12V
-                </span>
-
-                <span>
-                  ✓ Stokta
-                </span>
-
-              </div>
-
-              <div class="product-bottom">
-
-                <strong>
-                  899,90 ₺
-                </strong>
-
-                <button
-                  type="button"
-                  onclick="addToCart('LED Far Ampulü', 899.90)"
-                >
-                  Sepete Ekle
-                </button>
-
-              </div>
-
-            </div>
-
-          </article>
-
-
-          <!-- ÜRÜN 5 -->
-
-          <article
-            class="product-card"
-            data-category="Motor"
-          >
-
-            <div class="product-image">
-              ⚙️
-
-              <span class="stock-badge">
-                Stokta
-              </span>
-
-            </div>
-
-            <div class="product-content">
-
-              <span class="product-brand">
-                FEBI
-              </span>
-
-              <h3>
-                Motor Takozu
-              </h3>
-
-              <p>
-                Titreşim azaltıcı yapı
-              </p>
-
-              <div class="product-meta">
-
-                <span>
-                  OEM uyumlu
-                </span>
-
-                <span>
-                  ✓ Stokta
-                </span>
-
-              </div>
-
-              <div class="product-bottom">
-
-                <strong>
-                  1.899,90 ₺
-                </strong>
-
-                <button
-                  type="button"
-                  onclick="addToCart('Motor Takozu', 1899.90)"
-                >
-                  Sepete Ekle
-                </button>
-
-              </div>
-
-            </div>
-
-          </article>
-
-
-          <!-- ÜRÜN 6 -->
-
-          <article
-            class="product-card"
-            data-category="Süspansiyon"
-          >
-
-            <div class="product-image">
-              🔩
-
-              <span class="stock-badge">
-                Stokta
-              </span>
-
-            </div>
-
-            <div class="product-content">
-
-              <span class="product-brand">
-                SACHS
-              </span>
-
-              <h3>
-                Ön Amortisör
-              </h3>
-
-              <p>
-                Yüksek dayanıklılık
-              </p>
-
-              <div class="product-meta">
-
-                <span>
-                  OEM uyumlu
-                </span>
-
-                <span>
-                  ✓ Stokta
-                </span>
-
-              </div>
-
-              <div class="product-bottom">
-
-                <strong>
-                  2.649,90 ₺
-                </strong>
-
-                <button
-                  type="button"
-                  onclick="addToCart('Ön Amortisör', 2649.90)"
-                >
-                  Sepete Ekle
-                </button>
-
-              </div>
-
-            </div>
-
-          </article>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================================
-         MARKALAR
-    ====================================================== -->
-
-    <section
-      class="brands-section"
-      id="markalar"
-    >
-
-      <div class="container">
-
-        <div class="section-heading centered">
-
-          <span>
-            MARKALAR
-          </span>
-
-          <h2>
-            Güvenilir markalar
-          </h2>
-
-          <p>
-            Kaliteli ve bilinen üreticilerin ürünlerini
-            EA Technic Garage güvencesiyle keşfedin.
-          </p>
-
-        </div>
-
-
-        <div class="brand-grid">
-
-          <button onclick="searchBrand('BOSCH')">
-            BOSCH
-          </button>
-
-          <button onclick="searchBrand('MANN-FILTER')">
-            MANN-FILTER
-          </button>
-
-          <button onclick="searchBrand('VALEO')">
-            VALEO
-          </button>
-
-          <button onclick="searchBrand('SACHS')">
-            SACHS
-          </button>
-
-          <button onclick="searchBrand('FEBI')">
-            FEBI
-          </button>
-
-          <button onclick="searchBrand('OSRAM')">
-            OSRAM
-          </button>
-
-          <button onclick="searchBrand('MAHLE')">
-            MAHLE
-          </button>
-
-          <button onclick="searchBrand('NGK')">
-            NGK
-          </button>
-
-          <button onclick="searchBrand('SKF')">
-            SKF
-          </button>
-
-          <button onclick="searchBrand('CONTINENTAL')">
-            CONTINENTAL
-          </button>
-
-          <button onclick="searchBrand('LUK')">
-            LUK
-          </button>
-
-          <button onclick="searchBrand('INA')">
-            INA
-          </button>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================================
-         KAMPANYA
-    ====================================================== -->
-
-    <section
-      class="campaign-section"
-      id="kampanyalar"
-    >
-
-      <div class="container">
-
-        <div class="campaign-box">
-
-          <div>
-
-            <span>
-              EA TECHNIC GARAGE
-            </span>
-
-            <h2>
-              Aracınızın bakımını
-              doğru parçalarla yapın.
-            </h2>
-
-            <p>
-              Kaliteli ürünler, doğru uyumluluk
-              ve güvenilir alışveriş deneyimi.
-            </p>
-
-            <a
-              href="#urunler"
-              class="campaign-button"
-            >
-              Ürünleri İncele
-            </a>
-
-          </div>
-
-
-          <div class="campaign-icon">
-            🚗
-          </div>
-
-        </div>
-
-      </div>
-
-    </section>
-
-
-    <!-- =====================================================
-         HAKKIMIZDA
-    ====================================================== -->
-
-    <section
-      class="about-section"
-      id="hakkimizda"
-    >
-
+    <!-- About -->
+    <section id="hakkimizda" class="section">
       <div class="container about-grid">
-
         <div>
-
-          <span class="section-label">
-            EA TECHNIC GARAGE
-          </span>
-
-          <h2>
-            Otomotiv yedek parçada
-            güvenilir çözüm ortağınız.
-          </h2>
-
-        </div>
-
-
-        <div>
-
-          <p>
-            EA Technic Garage olarak otomotiv yedek parça
-            ihtiyaçlarınızı kolay, hızlı ve güvenilir şekilde
-            karşılamayı hedefliyoruz.
+          <span class="eyebrow">Biz Kimiz?</span>
+          <h2>EA Technic Garage Hakkında</h2>
+          <p class="about-text">
+            EA Technic Garage olarak binek ve hafif ticari araçlar için orijinal ve OEM kalite standartlarında yedek parça tedariği sağlıyoruz. Yanlış parça gönderimini sıfıra indirmek için şasi numarası doğrulama desteği ve hızlı lojistik ağımızla Türkiye'nin dört bir yanına güvenli teslimat yapıyoruz.
           </p>
-
-          <p>
-            Aracınıza uygun parçayı bulmanızdan siparişinizin
-            teslim edilmesine kadar alışveriş deneyiminizin
-            her aşamasında yanınızdayız.
-          </p>
-
         </div>
-
+        <div class="about-highlights">
+          <div class="highlight-box">
+            <strong>Doğru Parça Garantisi</strong>
+            <p>Her siparişte uzman kontrolü ile tam uyumluluk.</p>
+          </div>
+          <div class="highlight-box">
+            <strong>Hızlı Tedarik Ağı</strong>
+            <p>Geniş stok ağı ve özenli paketleme.</p>
+          </div>
+        </div>
       </div>
-
     </section>
-
   </main>
 
-
-  <!-- =====================================================
-       FOOTER
-  ====================================================== -->
-
-  <footer id="iletisim">
-
+  <!-- Footer -->
+  <footer id="iletisim" class="site-footer">
     <div class="container footer-grid">
-
-
-      <div class="footer-company">
-
-        <div class="footer-logo">
-          EA TECHNIC
-          <span>GARAGE</span>
+      <div class="footer-brand">
+        <a href="#top" class="brand">
+          <span class="brand-mark">EA</span>
+          <span class="brand-text">
+            <strong>EA TECHNIC</strong>
+            <small>GARAGE • YEDEK PARÇA</small>
+          </span>
+        </a>
+        <p>Güvenilir oto yedek parça çözümleri, orijinal markalar ve uzman teknik destek.</p>
+        <div class="social-links">
+          <a href="https://www.instagram.com/eatechnicgarage?gwpx=NzVtMnQwc3EwdHYw" target="_blank" rel="noopener noreferrer" class="social-btn" data-social="instagram" aria-label="Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+            Instagram
+          </a>
+          <a href="https://wa.me/905435038857?text=Merhaba%2C%20EA%20Technic%20Garage%20ile%20ileti%C5%9Fime%20ge%C3%A7mek%20istiyorum." target="_blank" rel="noopener noreferrer" class="social-btn social-wa" aria-label="WhatsApp">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            WhatsApp
+          </a>
         </div>
-
-        <p>
-          Otomotiv yedek parça ve teknik çözümler.
-        </p>
-
-        <div class="footer-social">
-          <a href="#" aria-label="Instagram">Instagram</a>
-          <a href="#" aria-label="WhatsApp">WhatsApp</a>
-        </div>
-
       </div>
 
-
-      <div>
-
-        <h3>
-          Hızlı Menü
-        </h3>
-
-        <a href="#urunler">
-          Ürünler
-        </a>
-
-        <a href="#kategoriler">
-          Kategoriler
-        </a>
-
-        <a href="#markalar">
-          Markalar
-        </a>
-
-        <a href="#hakkimizda">
-          Hakkımızda
-        </a>
-
+      <div class="footer-col">
+        <h3>Hızlı Bağlantılar</h3>
+        <ul>
+          <li><a href="#arac-sec">Araç Seçici</a></li>
+          <li><a href="#sasi-ara">Şasi (VIN) Sorgulama</a></li>
+          <li><a href="#kategoriler">Kategoriler</a></li>
+          <li><a href="#urunler">Ürünler</a></li>
+          <li><a href="#markalar">Markalar</a></li>
+        </ul>
       </div>
 
-
-      <div>
-
-        <h3>
-          Müşteri
-        </h3>
-
-        <a href="giris.html">
-          Giriş Yap
-        </a>
-
-        <a href="kayit.html">
-          Kayıt Ol
-        </a>
-
-        <a href="#urunler">
-          Sipariş Ver
-        </a>
-
+      <div class="footer-col">
+        <h3>Hesabım</h3>
+        <ul>
+          <li><a href="giris.html">Giriş Yap</a></li>
+          <li><a href="kayit.html">Yeni Hesap Oluştur</a></li>
+          <li><button type="button" class="footer-link-btn" id="footerOrdersBtn">Siparişlerim</button></li>
+          <li><button type="button" class="footer-link-btn" id="footerCartBtn">Sepetimi Görüntüle</button></li>
+        </ul>
       </div>
 
-
-      <div>
-
-        <h3>
-          İletişim
-        </h3>
-
-        <p>
-          📞 05435038857
-        </p>
-
-        <p>
-          ✉ info@eatechnicgarage.com
-        </p>
-
-        <p>
-          📍 Türkiye
-        </p>
-
+      <div class="footer-col">
+        <h3>İletişim</h3>
+        <ul class="contact-list">
+          <li>
+            <a href="tel:+905435038857">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              0543 503 88 57
+            </a>
+          </li>
+          <li>
+            <a href="mailto:info@eatechnicgarage.com">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              info@eatechnicgarage.com
+            </a>
+          </li>
+          <li>
+            <span class="contact-text">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              Türkiye
+            </span>
+          </li>
+        </ul>
       </div>
-
     </div>
-
 
     <div class="footer-bottom">
-
-      <div class="container">
-
-        © 2026 EA Technic Garage.
-        Tüm hakları saklıdır.
-
+      <div class="container footer-bottom-inner">
+        <span>© 2026 EA Technic Garage. Tüm hakları saklıdır.</span>
+        <span>Orijinal &amp; OEM Oto Yedek Parça</span>
       </div>
-
     </div>
-
   </footer>
 
+  <!-- Cart Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="cartBackdrop" hidden></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Alışveriş Sepeti" aria-hidden="true">
+    <div class="cart-header">
+      <h2>Sepetim</h2>
+      <button type="button" class="icon-close" id="cartCloseBtn" aria-label="Sepeti Kapat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
 
-  <!-- =====================================================
-       TOAST
-  ====================================================== -->
+    <div class="shipping-progress" id="shippingProgress"></div>
+    <div class="cart-items" id="cartItems"></div>
 
-  <div
-    id="toast"
-    class="toast"
-  ></div>
+    <div class="cart-footer" id="cartFooter">
+      <div class="cart-summary-row">
+        <span>Ara Toplam</span>
+        <strong id="cartSubtotal">0 ₺</strong>
+      </div>
+      <div class="cart-summary-row muted">
+        <span>Kargo</span>
+        <span id="cartShipping">Hesaplanıyor</span>
+      </div>
+      <div class="cart-summary-row total">
+        <span>Genel Toplam</span>
+        <strong id="cartTotal">0 ₺</strong>
+      </div>
+      <button type="button" class="btn-primary btn-full" id="checkoutOpenBtn">
+        Siparişi Tamamla
+      </button>
+      <button type="button" class="btn-link btn-full" id="clearCartBtn">Sepeti Temizle</button>
+    </div>
+  </aside>
 
+  <!-- Site-Based Checkout Modal -->
+  <div class="modal-backdrop" id="checkoutBackdrop" hidden></div>
+  <div class="modal-dialog" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" hidden>
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">Site İçi Güvenli Sipariş</span>
+        <h2 id="checkoutTitle">Siparişi Tamamla</h2>
+      </div>
+      <button type="button" class="icon-close" id="checkoutCloseBtn" aria-label="Kapat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
 
-  <!-- =====================================================
-       JAVASCRIPT
-  ====================================================== -->
+    <div class="modal-body checkout-success" id="checkoutAuthGate" hidden>
+      <div class="success-icon" style="background:var(--accent-soft);border-color:rgba(225,29,72,0.4);color:#fb7185;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h3>Sipariş Vermek İçin Üye Girişi Gerekli</h3>
+      <p style="color:var(--text-muted);max-width:46ch;margin:8px auto 22px;">
+        Siparişinizi oluşturabilmek ve durumunu takip edebilmek için lütfen hesabınıza giriş yapın veya hemen ücretsiz üye olun.
+      </p>
+      <div class="success-actions">
+        <a href="giris.html?next=checkout" class="btn-secondary">Giriş Yap</a>
+        <a href="kayit.html?next=checkout" class="btn-primary">Üye Ol</a>
+      </div>
+    </div>
 
-  <script src="script.js"></script>
+    <div class="modal-body" id="checkoutFormWrap">
+      <form id="checkoutForm" class="checkout-grid">
+        <div class="checkout-fields">
+          <div class="field-row">
+            <div class="field">
+              <label for="orderName">Ad Soyad *</label>
+              <input type="text" id="orderName" required placeholder="Adınız Soyadınız">
+            </div>
+            <div class="field">
+              <label for="orderPhone">Telefon *</label>
+              <input type="tel" id="orderPhone" required placeholder="05XX XXX XX XX">
+            </div>
+          </div>
 
+          <div class="field-row">
+            <div class="field">
+              <label for="orderEmail">E-posta *</label>
+              <input type="email" id="orderEmail" required placeholder="ornek@eposta.com">
+            </div>
+            <div class="field">
+              <label for="orderCity">İl / İlçe *</label>
+              <input type="text" id="orderCity" required placeholder="Örn: İstanbul / Kadıköy">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="orderAddress">Teslimat Adresi *</label>
+            <textarea id="orderAddress" rows="2" required placeholder="Mahalle, sokak, bina ve daire numarası..."></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="orderVin">Araç Bilgisi / Şasi No (Opsiyonel)</label>
+              <input type="text" id="orderVin" placeholder="Uyum kontrolü için plaka/şasi">
+            </div>
+            <div class="field">
+              <label for="orderPayment">Ödeme Yöntemi *</label>
+              <select id="orderPayment" required>
+                <option value="Havale / EFT">Havale / EFT</option>
+                <option value="Kapıda Nakit / Kart">Kapıda Nakit / Kart</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="orderNote">Sipariş Notu (Opsiyonel)</label>
+            <input type="text" id="orderNote" placeholder="Teslimat veya parça notunuz...">
+          </div>
+        </div>
+
+        <div class="checkout-summary">
+          <h3>Sipariş Özeti</h3>
+          <div id="checkoutItemsList" class="checkout-items-list"></div>
+          <div class="checkout-totals">
+            <div class="cart-summary-row muted"><span>Ara Toplam</span><span id="checkoutSubtotal">0 ₺</span></div>
+            <div class="cart-summary-row muted"><span>Kargo</span><span id="checkoutShipping">Ücretsiz</span></div>
+            <div class="cart-summary-row total"><span>Ödenecek Tutar</span><strong id="checkoutTotal">0 ₺</strong></div>
+          </div>
+          <button type="submit" class="btn-primary btn-full" id="placeOrderBtn">Siparişi Onayla</button>
+          <div id="checkoutError" class="status-banner is-error" hidden></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-body checkout-success" id="checkoutSuccess" hidden>
+      <div class="success-icon">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <h3>Siparişiniz Alındı!</h3>
+      <p id="orderSuccessText"></p>
+      <div class="success-code" id="orderSuccessCode"></div>
+      <div class="success-actions">
+        <button type="button" class="btn-secondary" id="viewMyOrdersAfterSuccess">Siparişlerimi Gör</button>
+        <button type="button" class="btn-primary" id="closeSuccessBtn">Alışverişe Devam Et</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Orders Modal -->
+  <div class="modal-backdrop" id="ordersBackdrop" hidden></div>
+  <div class="modal-dialog modal-sm" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersTitle" hidden>
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">Sipariş Takibi</span>
+        <h2 id="ordersTitle">Siparişlerim</h2>
+      </div>
+      <button type="button" class="icon-close" id="ordersCloseBtn" aria-label="Kapat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="ordersListBody"></div>
+  </div>
+
+  <!-- Floating WhatsApp Button -->
+  <a href="https://wa.me/905435038857?text=Merhaba%2C%20yedek%20par%C3%A7a%20hakk%C4%B1nda%20destek%20almak%20istiyorum." target="_blank" rel="noopener noreferrer" class="floating-wa" aria-label="WhatsApp Destek">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    <span>WhatsApp</span>
+  </a>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
-```

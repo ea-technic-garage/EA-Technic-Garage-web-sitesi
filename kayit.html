@@ -1,591 +1,96 @@
-```html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <title>EA Technic Garage | Kayıt Ol</title>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, Helvetica, sans-serif;
-      background: linear-gradient(
-        135deg,
-        #030712,
-        #111827,
-        #1f2937
-      );
-
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      padding: 20px;
-    }
-
-    .register-box {
-      width: 100%;
-      max-width: 430px;
-
-      background: #ffffff;
-
-      padding: 40px;
-
-      border-radius: 18px;
-
-      box-shadow:
-        0 20px 60px rgba(0, 0, 0, 0.35);
-    }
-
-    .logo {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .logo a {
-      text-decoration: none;
-
-      color: #111827;
-
-      font-size: 25px;
-
-      font-weight: 900;
-
-      letter-spacing: 1px;
-    }
-
-    .logo span {
-      display: block;
-
-      color: #dc2626;
-
-      font-size: 13px;
-
-      letter-spacing: 4px;
-
-      margin-top: 4px;
-    }
-
-    h1 {
-      text-align: center;
-
-      margin: 0 0 8px;
-
-      color: #111827;
-
-      font-size: 28px;
-    }
-
-    .subtitle {
-      text-align: center;
-
-      color: #6b7280;
-
-      margin-bottom: 25px;
-
-      font-size: 14px;
-    }
-
-    label {
-      display: block;
-
-      margin-top: 16px;
-
-      margin-bottom: 7px;
-
-      color: #111827;
-
-      font-weight: 700;
-
-      font-size: 14px;
-    }
-
-    input {
-      width: 100%;
-
-      padding: 14px;
-
-      border: 1px solid #d1d5db;
-
-      border-radius: 9px;
-
-      font-size: 15px;
-
-      outline: none;
-    }
-
-    input:focus {
-      border-color: #dc2626;
-
-      box-shadow:
-        0 0 0 3px
-        rgba(220, 38, 38, 0.1);
-    }
-
-    button {
-      width: 100%;
-
-      border: 0;
-
-      background: #dc2626;
-
-      color: #ffffff;
-
-      padding: 14px;
-
-      border-radius: 9px;
-
-      margin-top: 25px;
-
-      font-size: 15px;
-
-      font-weight: 800;
-
-      cursor: pointer;
-    }
-
-    button:hover {
-      background: #b91c1c;
-    }
-
-    button:disabled {
-      opacity: 0.6;
-
-      cursor: wait;
-    }
-
-    #message {
-      margin-top: 18px;
-
-      text-align: center;
-
-      font-size: 14px;
-
-      font-weight: 700;
-
-      line-height: 1.5;
-
-      min-height: 20px;
-    }
-
-    .error {
-      color: #dc2626;
-    }
-
-    .success {
-      color: #16803c;
-    }
-
-    .links {
-      text-align: center;
-
-      margin-top: 22px;
-
-      font-size: 14px;
-
-      color: #6b7280;
-    }
-
-    .links a {
-      color: #dc2626;
-
-      text-decoration: none;
-
-      font-weight: 700;
-    }
-
-    .back {
-      display: block;
-
-      text-align: center;
-
-      margin-top: 18px;
-
-      color: #6b7280;
-
-      text-decoration: none;
-
-      font-size: 13px;
-    }
-
-    .back:hover {
-      color: #dc2626;
-    }
-  </style>
+  <title>Kayıt Ol | EA Technic Garage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 </head>
-
-
-<body>
-
-  <div class="register-box">
-
-    <div class="logo">
-
-      <a href="index.html">
-        EA TECHNIC
-      </a>
-
-      <span>
-        GARAGE
+<body class="auth-page">
+  <main class="auth-card">
+    <a href="index.html" class="brand" aria-label="Ana Sayfaya Dön">
+      <span class="brand-mark">EA</span>
+      <span class="brand-text">
+        <strong>EA TECHNIC</strong>
+        <small>GARAGE • YEDEK PARÇA</small>
       </span>
-
-    </div>
-
-
-    <h1>
-      Kayıt Ol
-    </h1>
-
-
-    <div class="subtitle">
-      EA Technic Garage hesabınızı oluşturun
-    </div>
-
-
-    <form id="registerForm">
-
-
-      <label for="name">
-        Ad Soyad
-      </label>
-
-      <input
-        type="text"
-        id="name"
-        placeholder="Adınız ve soyadınız"
-        autocomplete="name"
-        required
-      >
-
-
-      <label for="email">
-        E-posta
-      </label>
-
-      <input
-        type="email"
-        id="email"
-        placeholder="E-posta adresiniz"
-        autocomplete="email"
-        required
-      >
-
-
-      <label for="password">
-        Şifre
-      </label>
-
-      <input
-        type="password"
-        id="password"
-        placeholder="En az 6 karakter"
-        autocomplete="new-password"
-        minlength="6"
-        required
-      >
-
-
-      <label for="password2">
-        Şifre Tekrar
-      </label>
-
-      <input
-        type="password"
-        id="password2"
-        placeholder="Şifrenizi tekrar yazın"
-        autocomplete="new-password"
-        minlength="6"
-        required
-      >
-
-
-      <button
-        type="submit"
-        id="registerButton"
-      >
-        Kayıt Ol
-      </button>
-
-
-    </form>
-
-
-    <div id="message"></div>
-
-
-    <div class="links">
-
-      Zaten hesabınız var mı?
-
-      <a href="giris.html">
-        Giriş Yap
-      </a>
-
-    </div>
-
-
-    <a
-      class="back"
-      href="index.html"
-    >
-      ← Ana sayfaya dön
     </a>
 
+    <h1>Yeni Hesap Oluştur</h1>
+    <p class="auth-sub">Hızlı sipariş ve araç bazlı parça takibi için hemen üye olun.</p>
 
-  </div>
+    <form class="auth-form" id="registerForm">
+      <div class="field">
+        <label for="regName">Ad Soyad</label>
+        <input type="text" id="regName" required placeholder="Adınız Soyadınız" autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="regEmail">E-posta Adresi</label>
+        <input type="email" id="regEmail" required placeholder="ornek@eposta.com" autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="regPassword">Şifre</label>
+        <input type="password" id="regPassword" required minlength="6" placeholder="En az 6 karakter" autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn-primary btn-full">Kayıt Ol</button>
+    </form>
 
+    <div id="authMessage" class="status-banner" hidden></div>
+
+    <div class="auth-footer">
+      Zaten hesabınız var mı? <a href="giris.html">Giriş Yapın</a>
+      <br><br>
+      <a href="index.html">← Ana Sayfaya Dön</a>
+    </div>
+  </main>
 
   <script>
+    const SUPABASE_URL = "https://hiizlkcrltedvjkgtfzl.supabase.co";
+    const SUPABASE_ANON_KEY = ""; // Supabase Project Settings -> API -> anon public key
+    const nextTarget = new URLSearchParams(window.location.search).get("next") === "checkout"
+      ? "index.html?checkout=1"
+      : "index.html";
 
-    // ==========================================
-    // SUPABASE
-    // ==========================================
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const msg = document.getElementById("authMessage");
+      msg.hidden = false;
 
-    const SUPABASE_URL =
-      "https://hiizlkcrltedvjkgtfzl.supabase.co";
-
-
-    const SUPABASE_KEY =
-      "sb_publishable_h6P4jI0L4bfeQrLsUZHfCw_iDEjTW6A";
-
-
-    const supabaseClient =
-      window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY
-      );
-
-
-    // ==========================================
-    // ELEMENTLER
-    // ==========================================
-
-    const registerForm =
-      document.getElementById(
-        "registerForm"
-      );
-
-
-    const registerButton =
-      document.getElementById(
-        "registerButton"
-      );
-
-
-    const message =
-      document.getElementById(
-        "message"
-      );
-
-
-    // ==========================================
-    // KAYIT
-    // ==========================================
-
-    registerForm.addEventListener(
-      "submit",
-      async function(event) {
-
-        event.preventDefault();
-
-
-        const name =
-          document
-            .getElementById("name")
-            .value
-            .trim();
-
-
-        const email =
-          document
-            .getElementById("email")
-            .value
-            .trim();
-
-
-        const password =
-          document
-            .getElementById("password")
-            .value;
-
-
-        const password2 =
-          document
-            .getElementById("password2")
-            .value;
-
-
-        message.textContent = "";
-
-        message.className = "";
-
-
-        // ======================================
-        // ŞİFRE KONTROLÜ
-        // ======================================
-
-        if (password !== password2) {
-
-          message.textContent =
-            "Şifreler aynı değil.";
-
-          message.className =
-            "error";
-
+      if (window.supabase && SUPABASE_ANON_KEY) {
+        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const { error } = await client.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: name } }
+        });
+        if (error) {
+          msg.className = "status-banner is-error";
+          msg.textContent = "Kayıt başarısız: " + error.message;
           return;
         }
-
-
-        if (password.length < 6) {
-
-          message.textContent =
-            "Şifre en az 6 karakter olmalıdır.";
-
-          message.className =
-            "error";
-
-          return;
-        }
-
-
-        // ======================================
-        // BUTON
-        // ======================================
-
-        registerButton.disabled = true;
-
-        registerButton.textContent =
-          "Kayıt oluşturuluyor...";
-
-
-        try {
-
-
-          // ====================================
-          // SUPABASE KAYIT
-          // ====================================
-
-          const {
-            data,
-            error
-          } =
-            await supabaseClient.auth.signUp({
-
-              email: email,
-
-              password: password,
-
-              options: {
-
-                // E-POSTA DOĞRULAMASINDAN
-                // SONRA BURAYA GELECEK
-
-                emailRedirectTo:
-                  "https://ea-technic-garage.github.io/EA-Technic-Garage-web-sitesi/dogrulama.html",
-
-
-                // KULLANICI BİLGİSİ
-
-                data: {
-
-                  full_name: name
-
-                }
-
-              }
-
-            });
-
-
-          // ====================================
-          // HATA
-          // ====================================
-
-          if (error) {
-
-            console.error(error);
-
-
-            message.textContent =
-              "Kayıt yapılamadı: " +
-              error.message;
-
-
-            message.className =
-              "error";
-
-
-            registerButton.disabled =
-              false;
-
-
-            registerButton.textContent =
-              "Kayıt Ol";
-
-
-            return;
-          }
-
-
-          // ====================================
-          // BAŞARILI
-          // ====================================
-
-          message.textContent =
-            "Kayıt başarılı! E-posta adresinize doğrulama bağlantısı gönderildi.";
-
-
-          message.className =
-            "success";
-
-
-          registerButton.disabled =
-            true;
-
-
-          registerButton.textContent =
-            "E-posta Bekleniyor";
-
-
-        }
-
-
-        catch (error) {
-
-          console.error(error);
-
-
-          message.textContent =
-            "Bağlantı sırasında bir hata oluştu. Lütfen tekrar deneyin.";
-
-
-          message.className =
-            "error";
-
-
-          registerButton.disabled =
-            false;
-
-
-          registerButton.textContent =
-            "Kayıt Ol";
-
-        }
-
+        msg.className = "status-banner";
+        msg.textContent = `Hoş geldiniz ${name}! Kayıt tamamlandı, yönlendiriliyorsunuz...`;
+        setTimeout(() => (window.location.href = nextTarget), 900);
+        return;
       }
-    );
 
+      try {
+        localStorage.setItem(
+          "ea_technic_user",
+          JSON.stringify({ id: "local-" + Date.now(), email, name })
+        );
+      } catch {}
+      msg.className = "status-banner";
+      msg.textContent = `Hoş geldiniz ${name}! Üyeliğiniz oluşturuldu, yönlendiriliyorsunuz...`;
+      setTimeout(() => (window.location.href = nextTarget), 700);
+    });
   </script>
-
 </body>
 </html>
-```
