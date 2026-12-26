@@ -14,12 +14,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=8">
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
-  <script src="firebase-init.js?v=6" defer></script>
-  <script src="script.js?v=6" defer></script>
+  <script src="firebase-init.js?v=8" defer></script>
+  <script src="script.js?v=8" defer></script>
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -533,10 +533,52 @@
             <div class="field">
               <label for="orderPayment">Ödeme Yöntemi *</label>
               <select id="orderPayment" required>
+                <option value="Kredi / Banka Kartı">Kredi / Banka Kartı</option>
                 <option value="Havale / EFT">Havale / EFT</option>
                 <option value="Kapıda Nakit / Kart">Kapıda Nakit / Kart</option>
               </select>
             </div>
+          </div>
+
+          <!-- Card Payment Details -->
+          <div id="cardPaymentBox" class="payment-detail-box">
+            <div class="payment-box-head">
+              <strong>Kart Bilgileri</strong>
+              <span class="secure-tag">256-bit SSL • 3D Secure</span>
+            </div>
+            <div class="field">
+              <label for="cardHolder">Kart Üzerindeki Ad Soyad *</label>
+              <input type="text" id="cardHolder" placeholder="AD SOYAD" autocomplete="cc-name">
+            </div>
+            <div class="field">
+              <label for="cardNumber">Kart Numarası *</label>
+              <input type="text" id="cardNumber" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="cc-number">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="cardExpiry">Son Kullanma (AA/YY) *</label>
+                <input type="text" id="cardExpiry" inputmode="numeric" maxlength="5" placeholder="AA/YY" autocomplete="cc-exp">
+              </div>
+              <div class="field">
+                <label for="cardCvv">CVV / Güvenlik Kodu *</label>
+                <input type="password" id="cardCvv" inputmode="numeric" maxlength="4" placeholder="•••" autocomplete="cc-csc">
+              </div>
+            </div>
+            <p class="payment-note">
+              Not: Güvenliğiniz için kart numarası ve CVV veritabanında saklanmaz. Canlı tahsilat için iyzico / PayTR sanal POS anahtarı bağlandığında 3D Secure otomatik açılır.
+            </p>
+          </div>
+
+          <!-- Bank Transfer Details -->
+          <div id="ibanPaymentBox" class="payment-detail-box" hidden>
+            <div class="payment-box-head">
+              <strong>Havale / EFT Hesap Bilgileri</strong>
+            </div>
+            <p class="payment-note" style="margin:0;">
+              <strong>Alıcı:</strong> EA Technic Garage<br>
+              <strong>IBAN:</strong> <span id="ibanText">TR00 0000 0000 0000 0000 0000 00</span><br>
+              Sipariş onayından sonra açıklama kısmına sipariş kodunuzu yazarak ödemenizi iletebilirsiniz.
+            </p>
           </div>
 
           <div class="field">
@@ -586,6 +628,48 @@
       </button>
     </div>
     <div class="modal-body" id="ordersListBody"></div>
+  </div>
+
+  <!-- Account Profile & Address Modal -->
+  <div class="modal-backdrop" id="profileBackdrop" hidden></div>
+  <div class="modal-dialog modal-sm" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle" hidden>
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">Üye Hesabım</span>
+        <h2 id="profileTitle">Hesap Bilgilerim &amp; Adresim</h2>
+      </div>
+      <button type="button" class="icon-close" id="profileCloseBtn" aria-label="Kapat">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form id="profileForm" class="checkout-fields">
+        <div class="field-row">
+          <div class="field">
+            <label for="profName">Ad Soyad</label>
+            <input type="text" id="profName" required placeholder="Adınız Soyadınız">
+          </div>
+          <div class="field">
+            <label for="profPhone">Telefon Numarası</label>
+            <input type="tel" id="profPhone" placeholder="05XX XXX XX XX">
+          </div>
+        </div>
+        <div class="field">
+          <label for="profEmail">E-posta Adresi</label>
+          <input type="email" id="profEmail" disabled>
+        </div>
+        <div class="field">
+          <label for="profCity">İl / İlçe</label>
+          <input type="text" id="profCity" placeholder="Örn: İstanbul / Kadıköy">
+        </div>
+        <div class="field">
+          <label for="profAddress">Kayıtlı Teslimat Adresi</label>
+          <textarea id="profAddress" rows="3" placeholder="Mahalle, sokak, bina ve daire numarası..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary btn-full" id="saveProfileBtn">Bilgilerimi Kaydet</button>
+        <div id="profileMsg" class="status-banner" hidden></div>
+      </form>
+    </div>
   </div>
 
   <!-- Floating WhatsApp Button -->

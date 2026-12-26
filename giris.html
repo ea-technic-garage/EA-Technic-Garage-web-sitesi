@@ -79,7 +79,35 @@
         }
 
         try {
-          await fb.auth.signInWithEmailAndPassword(email, password);
+          const cred = await fb.auth.signInWithEmailAndPassword(email, password);
+          if (cred.user && !cred.user.emailVerified) {
+            const unverifiedUser = cred.user;
+            msg.hidden = false;
+            msg.className = "status-banner is-error";
+            msg.innerHTML = `<span>E-posta adresiniz henüz doğrulanmamış. Lütfen gelen kutunuzdaki onay bağlantısına tıklayın.</span><button type="button" id="resendVerifyBtn" class="btn-secondary btn-sm">Doğrulama Mailini Tekrar Gönder</button>`;
+            document.getElementById("resendVerifyBtn")?.addEventListener("click", async () => {
+              const resendBtn = document.getElementById("resendVerifyBtn");
+              resendBtn.disabled = true;
+              resendBtn.textContent = "Gönderiliyor...";
+              try {
+                await unverifiedUser.sendEmailVerification();
+                msg.className = "status-banner";
+                msg.textContent = `Doğrulama bağlantısı ${email} adresine tekrar gönderildi. Onayladıktan sonra giriş yapabilirsiniz.`;
+              } catch (resendErr) {
+                msg.textContent = fb.translateFirebaseError(resendErr);
+              } finally {
+                await fb.auth.signOut();
+              }
+            });
+            setTimeout(() => {
+              if (fb.auth.currentUser && !fb.auth.currentUser.emailVerified) {
+                fb.auth.signOut().catch(() => {});
+              }
+            }, 15000);
+            btn.disabled = false;
+            btn.textContent = "Giriş Yap";
+            return;
+          }
           msg.hidden = false;
           msg.className = "status-banner";
           msg.textContent = "Giriş başarılı! Yönlendiriliyorsunuz...";

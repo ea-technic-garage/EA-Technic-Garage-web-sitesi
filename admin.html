@@ -359,7 +359,7 @@
       allUsers.forEach((u) => {
         const key = (u.email || u.id || "").toLowerCase();
         if (!key) return;
-        map.set(key, { name: u.full_name || "-", email: u.email || "-", contact: "-", count: 0, total: 0 });
+        map.set(key, { name: u.full_name || "-", email: u.email || "-", contact: u.phone || "-", count: 0, total: 0 });
       });
 
       allOrders.forEach((o) => {
@@ -426,6 +426,13 @@
         const password = document.getElementById("adminPassword").value;
         const msg = document.getElementById("adminLoginMsg");
         const btn = document.getElementById("adminLoginBtn");
+
+        if (email.toLowerCase() !== ADMIN_EMAIL) {
+          msg.hidden = false;
+          msg.className = "status-banner is-error";
+          msg.textContent = "Böyle bir yönetici hesabı bulunmuyor. Yalnızca yetkili yönetici giriş yapabilir.";
+          return;
+        }
 
         btn.disabled = true;
         btn.textContent = "Giriş Yapılıyor...";

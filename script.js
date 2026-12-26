@@ -291,25 +291,50 @@ function showToast(message) {
 }
 
 let currentUser = null;
+let currentProfile = { full_name: "", phone: "", city: "", address: "" };
 
 /* Firebase Auth Initialization */
 function initFirebaseAuth() {
   const fb = window.eaFirebase;
   if (!fb || !fb.auth) return;
 
-  fb.auth.onAuthStateChanged((user) => {
-    if (user) {
+  fb.auth.onAuthStateChanged(async (user) => {
+    if (user && user.emailVerified) {
       currentUser = {
         id: user.uid,
         email: user.email || "",
         name: user.displayName || (user.email ? user.email.split("@")[0] : "Hesabım")
       };
+      await loadUserProfile(user.uid);
       renderLoggedInAccount(currentUser, fb.auth);
       maybeOpenCheckoutFromUrl();
     } else {
       currentUser = null;
+      currentProfile = { full_name: "", phone: "", city: "", address: "" };
     }
   });
+}
+
+async function loadUserProfile(uid) {
+  const fb = window.eaFirebase;
+  if (!fb || !fb.db || !uid) return;
+  try {
+    const doc = await fb.db.collection("users").doc(uid).get();
+    if (doc.exists) {
+      const d = doc.data() || {};
+      currentProfile = {
+        full_name: d.full_name || currentUser?.name || "",
+        phone: d.phone || "",
+        city: d.city || "",
+        address: d.address || ""
+      };
+      if (currentProfile.full_name && currentUser) {
+        currentUser.name = currentProfile.full_name;
+      }
+    }
+  } catch {
+    // ignore read errors
+  }
 }
 
 function maybeOpenCheckoutFromUrl() {
@@ -325,19 +350,150 @@ function renderLoggedInAccount(user, auth) {
   if (!slot) return;
   const label = user.name || (user.email || "Hesabım").split("@")[0];
   slot.innerHTML = `
-    <button type="button" class="btn-ghost" id="logoutBtn" title="${user.email || ""}">
-      <span class="action-label">${label} (Çıkış)</span>
-    </button>
+    <div class="account-dropdown" id="accountDropdown">
+      <button type="button" class="account-trigger" id="accountMenuToggle" aria-expanded="false">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="action-label">${label}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="account-menu" id="accountMenu" hidden>
+        <div class="account-menu-header">
+          <strong>${label}</strong>
+          <small>${user.email || ""}</small>
+        </div>
+        <button type="button" class="account-menu-item" id="menuProfileBtn">Hesap Bilgilerim</button>
+        <button type="button" class="account-menu-item" id="menuAddressBtn">Adreslerim</button>
+        <button type="button" class="account-menu-item" id="menuOrdersBtn">Siparişlerim</button>
+        <button type="button" class="account-menu-item danger" id="logoutBtn">Çıkış Yap</button>
+      </div>
+    </div>
   `;
-  const logoutBtn = document.getElementById("logoutBtn");
-  if (logoutBtn) {
-    logoutBtn.addEventListener("click", async () => {
-      if (auth) {
-        await auth.signOut();
-      }
-      window.location.reload();
-    });
+
+  const dropdown = document.getElementById("accountDropdown");
+  const toggleBtn = document.getElementById("accountMenuToggle");
+  const menu = document.getElementById("accountMenu");
+
+  const closeMenu = () => {
+    if (menu) menu.hidden = true;
+    toggleBtn?.setAttribute("aria-expanded", "false");
+  };
+
+  toggleBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const willOpen = menu.hidden;
+    menu.hidden = !willOpen;
+    toggleBtn.setAttribute("aria-expanded", String(willOpen));
+  });
+
+  dropdown?.addEventListener("mouseenter", () => {
+    if (window.innerWidth > 720) {
+      menu.hidden = false;
+      toggleBtn?.setAttribute("aria-expanded", "true");
+    }
+  });
+  dropdown?.addEventListener("mouseleave", () => {
+    if (window.innerWidth > 720) closeMenu();
+  });
+
+  document.addEventListener("click", (e) => {
+    if (dropdown && !dropdown.contains(e.target)) closeMenu();
+  });
+
+  document.getElementById("menuProfileBtn")?.addEventListener("click", () => {
+    closeMenu();
+    openProfileModal(false);
+  });
+  document.getElementById("menuAddressBtn")?.addEventListener("click", () => {
+    closeMenu();
+    openProfileModal(true);
+  });
+  document.getElementById("menuOrdersBtn")?.addEventListener("click", () => {
+    closeMenu();
+    openOrdersModal();
+  });
+  document.getElementById("logoutBtn")?.addEventListener("click", async () => {
+    if (auth) await auth.signOut();
+    window.location.reload();
+  });
+}
+
+function openProfileModal(focusAddress) {
+  const modal = document.getElementById("profileModal");
+  const backdrop = document.getElementById("profileBackdrop");
+  const msg = document.getElementById("profileMsg");
+  if (!modal || !backdrop) return;
+
+  document.getElementById("profName").value = currentProfile.full_name || currentUser?.name || "";
+  document.getElementById("profPhone").value = currentProfile.phone || "";
+  document.getElementById("profEmail").value = currentUser?.email || "";
+  document.getElementById("profCity").value = currentProfile.city || "";
+  document.getElementById("profAddress").value = currentProfile.address || "";
+  if (msg) msg.hidden = true;
+
+  backdrop.hidden = false;
+  modal.hidden = false;
+  if (focusAddress) {
+    document.getElementById("profAddress")?.focus();
   }
+}
+
+function closeProfileModal() {
+  const modal = document.getElementById("profileModal");
+  const backdrop = document.getElementById("profileBackdrop");
+  if (modal) modal.hidden = true;
+  if (backdrop) backdrop.hidden = true;
+}
+
+function initProfileModal() {
+  document.getElementById("profileCloseBtn")?.addEventListener("click", closeProfileModal);
+  document.getElementById("profileBackdrop")?.addEventListener("click", closeProfileModal);
+
+  document.getElementById("profileForm")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!currentUser) return;
+    const btn = document.getElementById("saveProfileBtn");
+    const msg = document.getElementById("profileMsg");
+
+    const updated = {
+      full_name: document.getElementById("profName").value.trim(),
+      phone: document.getElementById("profPhone").value.trim(),
+      city: document.getElementById("profCity").value.trim(),
+      address: document.getElementById("profAddress").value.trim(),
+      email: currentUser.email,
+      updated_at: new Date().toISOString()
+    };
+
+    btn.disabled = true;
+    btn.textContent = "Kaydediliyor...";
+    if (msg) msg.hidden = true;
+
+    const fb = window.eaFirebase;
+    try {
+      if (fb && fb.db) {
+        await fb.db.collection("users").doc(currentUser.id).set(updated, { merge: true });
+      }
+      if (fb && fb.auth && fb.auth.currentUser && updated.full_name) {
+        await fb.auth.currentUser.updateProfile({ displayName: updated.full_name });
+      }
+      currentProfile = updated;
+      currentUser.name = updated.full_name || currentUser.name;
+      renderLoggedInAccount(currentUser, fb?.auth);
+      if (msg) {
+        msg.hidden = false;
+        msg.className = "status-banner";
+        msg.textContent = "Hesap ve adres bilgileriniz başarıyla kaydedildi.";
+      }
+    } catch {
+      if (msg) {
+        msg.hidden = false;
+        msg.className = "status-banner is-error";
+        msg.textContent = "Bilgiler kaydedilirken bir hata oluştu.";
+      }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Bilgilerimi Kaydet";
+    }
+  });
 }
 
 /* Renderers */
@@ -836,6 +992,7 @@ function initCartDrawer() {
       closeCart();
       closeCheckoutModal();
       closeOrdersModal();
+      closeProfileModal();
     }
   });
 }
@@ -924,10 +1081,24 @@ function openCheckoutModal() {
     const emailInput = document.getElementById("orderEmail");
     if (emailInput && !emailInput.value) emailInput.value = currentUser.email;
   }
-  if (currentUser.name) {
+  if (currentUser.name || currentProfile.full_name) {
     const nameInput = document.getElementById("orderName");
-    if (nameInput && !nameInput.value) nameInput.value = currentUser.name;
+    if (nameInput && !nameInput.value) nameInput.value = currentProfile.full_name || currentUser.name;
   }
+  if (currentProfile.phone) {
+    const phoneInput = document.getElementById("orderPhone");
+    if (phoneInput && !phoneInput.value) phoneInput.value = currentProfile.phone;
+  }
+  if (currentProfile.city) {
+    const cityInput = document.getElementById("orderCity");
+    if (cityInput && !cityInput.value) cityInput.value = currentProfile.city;
+  }
+  if (currentProfile.address) {
+    const addrInput = document.getElementById("orderAddress");
+    if (addrInput && !addrInput.value) addrInput.value = currentProfile.address;
+  }
+
+  syncPaymentMethodUI();
 
   if (formWrap) formWrap.hidden = false;
   if (successBox) successBox.hidden = true;
@@ -944,6 +1115,21 @@ function closeCheckoutModal() {
   if (backdrop) backdrop.hidden = true;
 }
 
+function syncPaymentMethodUI() {
+  const method = document.getElementById("orderPayment")?.value || "";
+  const cardBox = document.getElementById("cardPaymentBox");
+  const ibanBox = document.getElementById("ibanPaymentBox");
+  const isCard = method === "Kredi / Banka Kartı";
+
+  if (cardBox) cardBox.hidden = !isCard;
+  if (ibanBox) ibanBox.hidden = method !== "Havale / EFT";
+
+  ["cardHolder", "cardNumber", "cardExpiry", "cardCvv"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.required = isCard;
+  });
+}
+
 function initCheckoutModal() {
   document.getElementById("checkoutCloseBtn")?.addEventListener("click", closeCheckoutModal);
   document.getElementById("checkoutBackdrop")?.addEventListener("click", closeCheckoutModal);
@@ -951,6 +1137,18 @@ function initCheckoutModal() {
   document.getElementById("viewMyOrdersAfterSuccess")?.addEventListener("click", () => {
     closeCheckoutModal();
     openOrdersModal();
+  });
+
+  document.getElementById("orderPayment")?.addEventListener("change", syncPaymentMethodUI);
+
+  document.getElementById("cardNumber")?.addEventListener("input", (e) => {
+    const digits = e.target.value.replace(/\D/g, "").slice(0, 16);
+    e.target.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+  });
+
+  document.getElementById("cardExpiry")?.addEventListener("input", (e) => {
+    const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
+    e.target.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
   });
 
   const form = document.getElementById("checkoutForm");
@@ -962,9 +1160,27 @@ function initCheckoutModal() {
     }
     if (state.cart.length === 0) return;
 
-    const placeBtn = document.getElementById("placeOrderBtn");
+    const paymentMethod = document.getElementById("orderPayment").value;
     const errBox = document.getElementById("checkoutError");
     if (errBox) errBox.hidden = true;
+
+    let paymentLabel = paymentMethod;
+    if (paymentMethod === "Kredi / Banka Kartı") {
+      const cardDigits = (document.getElementById("cardNumber")?.value || "").replace(/\D/g, "");
+      const expiry = (document.getElementById("cardExpiry")?.value || "").trim();
+      const cvv = (document.getElementById("cardCvv")?.value || "").replace(/\D/g, "");
+
+      if (cardDigits.length < 16 || !/^\d{2}\/\d{2}$/.test(expiry) || cvv.length < 3) {
+        if (errBox) {
+          errBox.hidden = false;
+          errBox.textContent = "Lütfen kart numarası (16 hane), son kullanma tarihi (AA/YY) ve CVV bilgilerini eksiksiz girin.";
+        }
+        return;
+      }
+      paymentLabel = `Kredi / Banka Kartı (**** ${cardDigits.slice(-4)})`;
+    }
+
+    const placeBtn = document.getElementById("placeOrderBtn");
     if (placeBtn) {
       placeBtn.disabled = true;
       placeBtn.textContent = "Sipariş Kaydediliyor...";
@@ -984,7 +1200,7 @@ function initCheckoutModal() {
       city: document.getElementById("orderCity").value.trim(),
       address: document.getElementById("orderAddress").value.trim(),
       vehicle_vin: document.getElementById("orderVin").value.trim() || null,
-      payment_method: document.getElementById("orderPayment").value,
+      payment_method: paymentLabel,
       note: document.getElementById("orderNote").value.trim() || null,
       items: state.cart,
       subtotal,
@@ -1139,6 +1355,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initCartDrawer();
   initCheckoutModal();
   initOrdersModal();
+  initProfileModal();
   initMobileMenu();
   initFirebaseAuth();
 
