@@ -196,7 +196,7 @@
       resetSelect(neighborhoodEl, "Önce İlçe Seçiniz", true);
 
       provinces = await loadProvinces();
-      resetSelect(provinceEl, "İl Seçiniz (81 İl)", false);
+      resetSelect(provinceEl, "İl Seçiniz", false);
       provinces.forEach((p) => {
         const opt = document.createElement("option");
         opt.value = p.name;

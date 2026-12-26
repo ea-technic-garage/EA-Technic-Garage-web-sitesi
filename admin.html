@@ -420,7 +420,15 @@
       allUsers.forEach((u) => {
         const key = (u.email || u.id || "").toLowerCase();
         if (!key) return;
-        map.set(key, { name: u.full_name || "-", email: u.email || "-", contact: u.phone || "-", count: 0, total: 0 });
+        const userCity = u.city || [u.province, u.district, u.neighborhood].filter(Boolean).join(" / ");
+        map.set(key, {
+          name: u.full_name || "-",
+          email: u.email || "-",
+          phone: u.phone || "",
+          city: userCity || "",
+          count: 0,
+          total: 0
+        });
       });
 
       allOrders.forEach((o) => {
@@ -429,12 +437,14 @@
         const cur = map.get(key) || {
           name: o.customer_name || "-",
           email: o.customer_email || "-",
-          contact: [o.customer_phone, o.city].filter(Boolean).join(" • "),
+          phone: o.customer_phone || "",
+          city: o.city || "",
           count: 0,
           total: 0
         };
         if (cur.name === "-" && o.customer_name) cur.name = o.customer_name;
-        if (cur.contact === "-") cur.contact = [o.customer_phone, o.city].filter(Boolean).join(" • ");
+        if (!cur.phone && o.customer_phone) cur.phone = o.customer_phone;
+        if (!cur.city && o.city) cur.city = o.city;
         cur.count += 1;
         if (o.status !== "İptal") cur.total += Number(o.total_amount) || 0;
         map.set(key, cur);
@@ -448,15 +458,18 @@
 
       tbody.innerHTML = list
         .map(
-          (m) => `
+          (m) => {
+            const contactText = [m.phone, m.city].filter(Boolean).join(" • ") || "-";
+            return `
         <tr>
           <td><strong>${m.name}</strong></td>
           <td>${m.email}</td>
-          <td style="color:var(--text-muted);">${m.contact || "-"}</td>
+          <td style="color:var(--text-muted);">${contactText}</td>
           <td>${m.count}</td>
           <td><strong>${formatPrice(m.total)}</strong></td>
         </tr>
-      `
+      `;
+          }
         )
         .join("");
     }
