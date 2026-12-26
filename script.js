@@ -6,7 +6,7 @@ const SITE_CONFIG = {
   freeShippingThreshold: 1500,
   shippingFee: 119,
   supabaseUrl: "https://hiizlkcrltedvjkgtfzl.supabase.co",
-  supabaseAnonKey: "" // Supabase anon key eklendiğinde canlı üyelik aktif olur
+  supabaseAnonKey: "sb_publishable_h6P4jI0L4bfeQrLsUZHfCw_iDEjTW6A"
 };
 
 const CATEGORIES = [
