@@ -80,8 +80,13 @@
 
         try {
           const cred = await fb.auth.signInWithEmailAndPassword(email, password);
-          if (cred.user && !cred.user.emailVerified) {
-            const unverifiedUser = cred.user;
+          if (cred.user) {
+            try { await cred.user.reload(); } catch {}
+          }
+          const signedUser = fb.auth.currentUser || cred.user;
+          const isAdmin = (signedUser?.email || "").toLowerCase() === "burakkaya5459@gmail.com";
+          if (signedUser && !signedUser.emailVerified && !isAdmin) {
+            const unverifiedUser = signedUser;
             msg.hidden = false;
             msg.className = "status-banner is-error";
             msg.innerHTML = `<span>E-posta adresiniz henüz doğrulanmamış. Lütfen gelen kutunuzdaki onay bağlantısına tıklayın.</span><button type="button" id="resendVerifyBtn" class="btn-secondary btn-sm">Doğrulama Mailini Tekrar Gönder</button>`;

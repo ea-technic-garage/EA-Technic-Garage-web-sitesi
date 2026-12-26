@@ -290,6 +290,7 @@ function showToast(message) {
   showToast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
+const ADMIN_EMAIL = "burakkaya5459@gmail.com";
 let currentUser = null;
 let currentProfile = { full_name: "", phone: "", city: "", address: "" };
 
@@ -299,15 +300,32 @@ function initFirebaseAuth() {
   if (!fb || !fb.auth) return;
 
   fb.auth.onAuthStateChanged(async (user) => {
-    if (user && user.emailVerified) {
+    if (!user) {
+      currentUser = null;
+      currentProfile = { full_name: "", phone: "", city: "", address: "" };
+      return;
+    }
+
+    try {
+      await user.reload();
+    } catch {
+      // ignore offline reload error
+    }
+
+    const freshUser = fb.auth.currentUser || user;
+    const isAdmin = (freshUser.email || "").toLowerCase() === ADMIN_EMAIL;
+
+    if (freshUser.emailVerified || isAdmin) {
       currentUser = {
-        id: user.uid,
-        email: user.email || "",
-        name: user.displayName || (user.email ? user.email.split("@")[0] : "Hesabım")
+        id: freshUser.uid,
+        email: freshUser.email || "",
+        name: freshUser.displayName || (freshUser.email ? freshUser.email.split("@")[0] : "Hesabım")
       };
-      await loadUserProfile(user.uid);
       renderLoggedInAccount(currentUser, fb.auth);
       maybeOpenCheckoutFromUrl();
+
+      await loadUserProfile(freshUser.uid);
+      renderLoggedInAccount(currentUser, fb.auth);
     } else {
       currentUser = null;
       currentProfile = { full_name: "", phone: "", city: "", address: "" };
