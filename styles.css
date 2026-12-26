@@ -409,7 +409,7 @@ select {
   overflow: hidden;
   background:
     linear-gradient(100deg, rgba(11, 14, 20, 0.93) 0%, rgba(11, 14, 20, 0.78) 54%, rgba(11, 14, 20, 0.88) 100%),
-    url("images/hero-garage.jpg") center / cover no-repeat;
+    url("hero-garage.jpg") center / cover no-repeat;
   border-bottom: 1px solid var(--border);
 }
 

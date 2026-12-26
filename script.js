@@ -231,14 +231,14 @@ const PRODUCTS = [
 ];
 
 const CATEGORY_IMAGES = {
-  Motor: "images/part-engine.jpg",
-  "Fren Sistemi": "images/part-brake.jpg",
-  Filtreler: "images/part-filter.jpg",
-  Elektrik: "images/part-electric.jpg",
-  "Süspansiyon": "images/part-suspension.jpg",
-  Debriyaj: "images/part-clutch.jpg",
-  "Soğutma": "images/part-cooling.jpg",
-  Aksesuar: "images/part-accessory.jpg"
+  Motor: "part-engine.jpg",
+  "Fren Sistemi": "part-brake.jpg",
+  Filtreler: "part-filter.jpg",
+  Elektrik: "part-electric.jpg",
+  "Süspansiyon": "part-suspension.jpg",
+  Debriyaj: "part-clutch.jpg",
+  "Soğutma": "part-cooling.jpg",
+  Aksesuar: "part-accessory.jpg"
 };
 
 const CATEGORY_ICONS = {
@@ -489,7 +489,7 @@ function renderProducts() {
         <div class="product-visual">
           <span class="product-brand-pill">${p.brand}</span>
           <span class="product-stock-pill">${p.inStock ? "Stokta" : "Tükendi"}</span>
-          <img src="${CATEGORY_IMAGES[p.category] || "images/part-engine.jpg"}" alt="${p.brand} ${p.name}" loading="lazy" class="product-img">
+          <img src="${CATEGORY_IMAGES[p.category] || "part-engine.jpg"}" alt="${p.brand} ${p.name}" loading="lazy" class="product-img">
         </div>
         <div class="product-body">
           <span class="product-cat">${p.category}</span>
