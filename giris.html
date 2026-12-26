@@ -4,14 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Giriş Yap | EA Technic Garage</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
-  <link rel="stylesheet" href="styles.css?v=4">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=5">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+  <script src="firebase-init.js?v=5" defer></script>
 </head>
 <body class="auth-page">
   <main class="auth-card">
@@ -35,7 +38,7 @@
         <label for="loginPassword">Şifre</label>
         <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password">
       </div>
-      <button type="submit" class="btn-primary btn-full">Giriş Yap</button>
+      <button type="submit" class="btn-primary btn-full" id="loginSubmitBtn">Giriş Yap</button>
     </form>
 
     <div id="authMessage" class="status-banner" hidden></div>
@@ -48,59 +51,47 @@
   </main>
 
   <script>
-    const SUPABASE_URL = "https://hiizlkcrltedvjkgtfzl.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_h6P4jI0L4bfeQrLsUZHfCw_iDEjTW6A";
-    const nextTarget = new URLSearchParams(window.location.search).get("next") === "checkout"
-      ? "index.html?checkout=1"
-      : "index.html";
+    document.addEventListener("DOMContentLoaded", () => {
+      const nextTarget =
+        new URLSearchParams(window.location.search).get("next") === "checkout"
+          ? "index.html?checkout=1"
+          : "index.html";
 
-    function translateAuthError(message) {
-      const m = (message || "").toLowerCase();
-      if (m.includes("invalid login credentials")) {
-        return "E-posta adresi veya şifre hatalı. Lütfen kontrol edip tekrar deneyin.";
-      }
-      if (m.includes("email not confirmed")) {
-        return "E-posta adresiniz henüz doğrulanmamış. Lütfen gelen kutunuzdaki onay bağlantısına tıklayın.";
-      }
-      if (m.includes("too many requests") || m.includes("rate limit")) {
-        return "Çok fazla deneme yaptınız. Lütfen birkaç dakika bekleyip tekrar deneyin.";
-      }
-      if (m.includes("invalid email")) {
-        return "Lütfen geçerli bir e-posta adresi girin.";
-      }
-      return "Giriş yapılamadı. Lütfen e-posta ve şifrenizi kontrol edip tekrar deneyin.";
-    }
+      document.getElementById("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        const msg = document.getElementById("authMessage");
+        const btn = document.getElementById("loginSubmitBtn");
 
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      const msg = document.getElementById("authMessage");
-      msg.hidden = false;
+        msg.hidden = true;
+        btn.disabled = true;
+        btn.textContent = "Giriş Yapılıyor...";
 
-      if (window.supabase && SUPABASE_ANON_KEY) {
-        const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        const { error } = await client.auth.signInWithPassword({ email, password });
-        if (error) {
+        const fb = window.eaFirebase;
+        if (!fb || !fb.auth) {
+          msg.hidden = false;
           msg.className = "status-banner is-error";
-          msg.textContent = translateAuthError(error.message);
+          msg.textContent = "Bağlantı kurulamadı. Lütfen sayfayı yenileyip tekrar deneyin.";
+          btn.disabled = false;
+          btn.textContent = "Giriş Yap";
           return;
         }
-        msg.className = "status-banner";
-        msg.textContent = "Giriş başarılı! Yönlendiriliyorsunuz...";
-        setTimeout(() => (window.location.href = nextTarget), 700);
-        return;
-      }
 
-      try {
-        localStorage.setItem(
-          "ea_technic_user",
-          JSON.stringify({ id: "local-" + Date.now(), email, name: email.split("@")[0] })
-        );
-      } catch {}
-      msg.className = "status-banner";
-      msg.textContent = "Giriş başarılı! Sipariş ekranına yönlendiriliyorsunuz...";
-      setTimeout(() => (window.location.href = nextTarget), 700);
+        try {
+          await fb.auth.signInWithEmailAndPassword(email, password);
+          msg.hidden = false;
+          msg.className = "status-banner";
+          msg.textContent = "Giriş başarılı! Yönlendiriliyorsunuz...";
+          setTimeout(() => (window.location.href = nextTarget), 700);
+        } catch (err) {
+          msg.hidden = false;
+          msg.className = "status-banner is-error";
+          msg.textContent = fb.translateFirebaseError(err);
+          btn.disabled = false;
+          btn.textContent = "Giriş Yap";
+        }
+      });
     });
   </script>
 </body>

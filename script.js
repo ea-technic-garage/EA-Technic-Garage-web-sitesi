@@ -4,9 +4,7 @@ const SITE_CONFIG = {
   whatsappNumber: "905435038857",
   instagramUrl: "https://www.instagram.com/eatechnicgarage?gwpx=NzVtMnQwc3EwdHYw",
   freeShippingThreshold: 1500,
-  shippingFee: 119,
-  supabaseUrl: "https://hiizlkcrltedvjkgtfzl.supabase.co",
-  supabaseAnonKey: "sb_publishable_h6P4jI0L4bfeQrLsUZHfCw_iDEjTW6A"
+  shippingFee: 119
 };
 
 const CATEGORIES = [
@@ -292,65 +290,26 @@ function showToast(message) {
   showToast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
 }
 
-let supabaseClient = null;
 let currentUser = null;
 
-function getSupabaseClient() {
-  if (supabaseClient) return supabaseClient;
-  if (
-    !window.supabase ||
-    typeof window.supabase.createClient !== "function" ||
-    !SITE_CONFIG.supabaseUrl ||
-    !SITE_CONFIG.supabaseAnonKey
-  ) {
-    return null;
-  }
-  try {
-    supabaseClient = window.supabase.createClient(
-      SITE_CONFIG.supabaseUrl,
-      SITE_CONFIG.supabaseAnonKey
-    );
-    return supabaseClient;
-  } catch {
-    return null;
-  }
-}
+/* Firebase Auth Initialization */
+function initFirebaseAuth() {
+  const fb = window.eaFirebase;
+  if (!fb || !fb.auth) return;
 
-function loadLocalUser() {
-  try {
-    const raw = localStorage.getItem("ea_technic_user");
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
-/* Supabase Safe Initialization */
-function initSupabaseAuth() {
-  const client = getSupabaseClient();
-  if (client) {
-    client.auth.getUser().then(({ data }) => {
-      if (data && data.user) {
-        currentUser = {
-          id: data.user.id,
-          email: data.user.email,
-          name: (data.user.user_metadata && data.user.user_metadata.full_name) || ""
-        };
-        renderLoggedInAccount(currentUser, client);
-        maybeOpenCheckoutFromUrl();
-      }
-    }).catch(() => {
-      // Graceful fallback
-    });
-    return;
-  }
-
-  const localUser = loadLocalUser();
-  if (localUser) {
-    currentUser = localUser;
-    renderLoggedInAccount(currentUser, null);
-    maybeOpenCheckoutFromUrl();
-  }
+  fb.auth.onAuthStateChanged((user) => {
+    if (user) {
+      currentUser = {
+        id: user.uid,
+        email: user.email || "",
+        name: user.displayName || (user.email ? user.email.split("@")[0] : "Hesabım")
+      };
+      renderLoggedInAccount(currentUser, fb.auth);
+      maybeOpenCheckoutFromUrl();
+    } else {
+      currentUser = null;
+    }
+  });
 }
 
 function maybeOpenCheckoutFromUrl() {
@@ -361,7 +320,7 @@ function maybeOpenCheckoutFromUrl() {
   }
 }
 
-function renderLoggedInAccount(user, client) {
+function renderLoggedInAccount(user, auth) {
   const slot = document.getElementById("accountButton");
   if (!slot) return;
   const label = user.name || (user.email || "Hesabım").split("@")[0];
@@ -373,13 +332,8 @@ function renderLoggedInAccount(user, client) {
   const logoutBtn = document.getElementById("logoutBtn");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", async () => {
-      if (client) {
-        await client.auth.signOut();
-      }
-      try {
-        localStorage.removeItem("ea_technic_user");
-      } catch {
-        // ignore
+      if (auth) {
+        await auth.signOut();
       }
       window.location.reload();
     });
@@ -1040,20 +994,18 @@ function initCheckoutModal() {
       created_at: new Date().toISOString()
     };
 
-    let savedToSupabase = false;
-    const client = getSupabaseClient();
-    if (client) {
+    let savedToCloud = false;
+    const fb = window.eaFirebase;
+    if (fb && fb.db) {
       try {
-        const { error } = await client.from("orders").insert([orderPayload]);
-        if (!error) {
-          savedToSupabase = true;
-        }
+        await fb.db.collection("orders").add(orderPayload);
+        savedToCloud = true;
       } catch {
-        // Fallback to local order record if network/table not ready
+        // Fallback to local order record if Firestore rules/network not ready
       }
     }
 
-    saveLocalOrder({ ...orderPayload, synced: savedToSupabase });
+    saveLocalOrder({ ...orderPayload, synced: savedToCloud });
     state.cart = [];
     saveCart();
     renderCart();
@@ -1071,8 +1023,8 @@ function initCheckoutModal() {
 
     if (codeEl) codeEl.textContent = orderCode;
     if (textEl) {
-      textEl.textContent = savedToSupabase
-        ? `Siparişiniz Supabase veritabanına başarıyla kaydedildi (${formatPrice(total)}). En kısa sürede sizinle iletişime geçeceğiz.`
+      textEl.textContent = savedToCloud
+        ? `Siparişiniz başarıyla kaydedildi (${formatPrice(total)}). En kısa sürede sizinle iletişime geçeceğiz.`
         : `Siparişiniz oluşturuldu (${formatPrice(total)}). Siparişlerim bölümünden takip edebilirsiniz.`;
     }
     if (formWrap) formWrap.hidden = true;
@@ -1091,16 +1043,17 @@ async function openOrdersModal() {
   body.innerHTML = `<div class="cart-empty">Siparişler yükleniyor...</div>`;
 
   let orders = loadLocalOrders();
-  const client = getSupabaseClient();
-  if (client && currentUser) {
+  const fb = window.eaFirebase;
+  if (fb && fb.db && currentUser) {
     try {
-      const { data, error } = await client
-        .from("orders")
-        .select("*")
-        .eq("user_id", currentUser.id)
-        .order("created_at", { ascending: false });
-      if (!error && Array.isArray(data) && data.length > 0) {
-        orders = data;
+      const snap = await fb.db
+        .collection("orders")
+        .where("user_id", "==", currentUser.id)
+        .get();
+      if (!snap.empty) {
+        orders = snap.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
       }
     } catch {
       // keep local orders
@@ -1184,7 +1137,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initCheckoutModal();
   initOrdersModal();
   initMobileMenu();
-  initSupabaseAuth();
+  initFirebaseAuth();
 
   document.getElementById("resetFiltersBtn")?.addEventListener("click", resetAllFilters);
   document.getElementById("showAllFromCat")?.addEventListener("click", () => {

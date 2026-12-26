@@ -1,0 +1,24 @@
+// Firebase Console -> Firestore Database -> Kurallar (Rules) bölümüne yapıştırın.
+// NOT: 'info@eatechnicgarage.com' yerine kendi yönetici giriş e-postanızı yazın.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'info@eatechnicgarage.com';
+    }
+
+    // Üye profilleri
+    match /users/{userId} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == userId);
+      allow create, update: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Siparişler — yalnızca giriş yapmış üyeler sipariş oluşturabilir
+    match /orders/{orderId} {
+      allow create: if request.auth != null && request.resource.data.user_id == request.auth.uid;
+      allow read: if isAdmin() || (request.auth != null && resource.data.user_id == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+  }
+}
