@@ -379,8 +379,8 @@ function renderLoggedInAccount(user, auth) {
           <strong>${label}</strong>
           <small>${user.email || ""}</small>
         </div>
-        <a href="hesabim.html" target="_blank" rel="noopener noreferrer" class="account-menu-item">Hesap Bilgilerim</a>
-        <a href="siparislerim.html" target="_blank" rel="noopener noreferrer" class="account-menu-item">Siparişlerim</a>
+        <a href="hesabim.html" class="account-menu-item">Hesap Bilgilerim</a>
+        <a href="siparislerim.html" class="account-menu-item">Siparişlerim</a>
         <button type="button" class="account-menu-item danger" id="logoutBtn">Çıkış Yap</button>
       </div>
     </div>
@@ -897,22 +897,16 @@ function renderCart() {
 
   const totalQty = state.cart.reduce((sum, i) => sum + i.qty, 0);
   const subtotal = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-  const freeShipping = subtotal >= SITE_CONFIG.freeShippingThreshold;
-  const shipping = subtotal === 0 || freeShipping ? 0 : SITE_CONFIG.shippingFee;
+  const shipping = subtotal === 0 ? 0 : SITE_CONFIG.shippingFee;
   const grandTotal = subtotal + shipping;
 
   if (countEl) countEl.textContent = String(totalQty);
   if (subtotalEl) subtotalEl.textContent = formatPrice(subtotal);
-  if (shippingEl) shippingEl.textContent = shipping === 0 ? "Ücretsiz" : formatPrice(shipping);
+  if (shippingEl) shippingEl.textContent = shipping === 0 ? "0 ₺" : formatPrice(shipping);
   if (totalEl) totalEl.textContent = formatPrice(grandTotal);
 
   if (progressEl) {
-    const pct = Math.min(100, Math.round((subtotal / SITE_CONFIG.freeShippingThreshold) * 100));
-    const remaining = Math.max(0, SITE_CONFIG.freeShippingThreshold - subtotal);
-    progressEl.innerHTML = freeShipping
-      ? `<strong>Tebrikler!</strong> Siparişiniz ücretsiz kargo hakkı kazandı.`
-      : `Ücretsiz kargo için <strong>${formatPrice(remaining)}</strong> daha ekleyin.
-         <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+    progressEl.hidden = true;
   }
 
   if (!itemsEl) return;
@@ -1064,7 +1058,7 @@ function openCheckoutModal() {
   if (authGate) authGate.hidden = true;
 
   const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-  const shipping = subtotal >= SITE_CONFIG.freeShippingThreshold ? 0 : SITE_CONFIG.shippingFee;
+  const shipping = SITE_CONFIG.shippingFee;
   const total = subtotal + shipping;
 
   if (listEl) {
@@ -1230,7 +1224,7 @@ function initCheckoutModal() {
     }
 
     const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
-    const shipping = subtotal >= SITE_CONFIG.freeShippingThreshold ? 0 : SITE_CONFIG.shippingFee;
+    const shipping = SITE_CONFIG.shippingFee;
     const total = subtotal + shipping;
     const orderCode = generateOrderCode();
 

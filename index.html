@@ -15,12 +15,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
-  <script src="firebase-init.js?v=11" defer></script>
-  <script src="script.js?v=11" defer></script>
+  <script src="firebase-init.js?v=12" defer></script>
+  <script src="script.js?v=12" defer></script>
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -28,7 +28,7 @@
     <div class="container topbar-inner">
       <div class="topbar-left">
         <span class="badge-dot"></span>
-        <span>1.500 ₺ üzeri siparişlerde <strong>Ücretsiz Kargo</strong></span>
+        <span>Orijinal &amp; OEM Oto Yedek Parça</span>
       </div>
       <div class="topbar-right">
         <a href="tel:+905435038857" class="topbar-link">
@@ -398,8 +398,8 @@
         <ul>
           <li><a href="giris.html">Giriş Yap</a></li>
           <li><a href="kayit.html">Yeni Hesap Oluştur</a></li>
-          <li><a href="hesabim.html" target="_blank" rel="noopener noreferrer">Hesap Bilgilerim</a></li>
-          <li><a href="siparislerim.html" target="_blank" rel="noopener noreferrer">Siparişlerim</a></li>
+          <li><a href="hesabim.html">Hesap Bilgilerim</a></li>
+          <li><a href="siparislerim.html">Siparişlerim</a></li>
           <li><button type="button" class="footer-link-btn" id="footerCartBtn">Sepetimi Görüntüle</button></li>
         </ul>
       </div>
@@ -447,7 +447,6 @@
       </button>
     </div>
 
-    <div class="shipping-progress" id="shippingProgress"></div>
     <div class="cart-items" id="cartItems"></div>
 
     <div class="cart-footer" id="cartFooter">
@@ -610,7 +609,7 @@
       <p id="orderSuccessText"></p>
       <div class="success-code" id="orderSuccessCode"></div>
       <div class="success-actions">
-        <a href="siparislerim.html" target="_blank" rel="noopener noreferrer" class="btn-secondary">Siparişlerimi Gör</a>
+        <a href="siparislerim.html" class="btn-secondary">Siparişlerimi Gör</a>
         <button type="button" class="btn-primary" id="closeSuccessBtn">Alışverişe Devam Et</button>
       </div>
     </div>
