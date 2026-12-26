@@ -292,7 +292,8 @@ function showToast(message) {
 
 const ADMIN_EMAIL = "burakkaya5459@gmail.com";
 let currentUser = null;
-let currentProfile = { full_name: "", phone: "", city: "", address: "" };
+let currentProfile = { full_name: "", phone: "", province: "", district: "", neighborhood: "", city: "", address: "" };
+let checkoutAddressSelector = null;
 
 /* Firebase Auth Initialization */
 function initFirebaseAuth() {
@@ -343,6 +344,9 @@ async function loadUserProfile(uid) {
       currentProfile = {
         full_name: d.full_name || currentUser?.name || "",
         phone: d.phone || "",
+        province: d.province || "",
+        district: d.district || "",
+        neighborhood: d.neighborhood || "",
         city: d.city || "",
         address: d.address || ""
       };
@@ -1091,11 +1095,18 @@ function openCheckoutModal() {
   }
   if (currentProfile.phone) {
     const phoneInput = document.getElementById("orderPhone");
-    if (phoneInput && !phoneInput.value) phoneInput.value = currentProfile.phone;
+    if (phoneInput && !phoneInput.value) {
+      phoneInput.value = window.eaTrHelpers
+        ? window.eaTrHelpers.formatTurkishPhone(currentProfile.phone)
+        : currentProfile.phone;
+    }
   }
-  if (currentProfile.city) {
-    const cityInput = document.getElementById("orderCity");
-    if (cityInput && !cityInput.value) cityInput.value = currentProfile.city;
+  if (currentProfile.province && checkoutAddressSelector) {
+    checkoutAddressSelector.setValues(
+      currentProfile.province,
+      currentProfile.district || "",
+      currentProfile.neighborhood || ""
+    );
   }
   if (currentProfile.address) {
     const addrInput = document.getElementById("orderAddress");
@@ -1161,6 +1172,13 @@ function isValidExpiry(exp) {
 }
 
 function initCheckoutModal() {
+  window.eaTrHelpers?.bindTurkishPhoneInput(document.getElementById("orderPhone"));
+  checkoutAddressSelector = window.eaTrHelpers?.createAddressSelector({
+    provinceEl: document.getElementById("orderProvince"),
+    districtEl: document.getElementById("orderDistrict"),
+    neighborhoodEl: document.getElementById("orderNeighborhood")
+  });
+
   document.getElementById("checkoutCloseBtn")?.addEventListener("click", closeCheckoutModal);
   document.getElementById("checkoutBackdrop")?.addEventListener("click", closeCheckoutModal);
   document.getElementById("closeSuccessBtn")?.addEventListener("click", closeCheckoutModal);
@@ -1228,15 +1246,18 @@ function initCheckoutModal() {
     const total = subtotal + shipping;
     const orderCode = generateOrderCode();
 
+    const locSummary = checkoutAddressSelector ? checkoutAddressSelector.getSummary() : "";
     const orderPayload = {
       order_code: orderCode,
       user_id: currentUser ? currentUser.id : null,
       customer_name: document.getElementById("orderName").value.trim(),
       customer_phone: document.getElementById("orderPhone").value.trim(),
       customer_email: document.getElementById("orderEmail").value.trim(),
-      city: document.getElementById("orderCity").value.trim(),
+      city: locSummary,
       address: document.getElementById("orderAddress").value.trim(),
       vehicle_vin: document.getElementById("orderVin").value.trim() || null,
+      cargo_company: document.getElementById("orderCargoCompany")?.value || "Yurtiçi Kargo",
+      tracking_number: "",
       payment_method: paymentLabel,
       note: document.getElementById("orderNote").value.trim() || null,
       items: state.cart,

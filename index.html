@@ -15,12 +15,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=14">
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
-  <script src="firebase-init.js?v=12" defer></script>
-  <script src="script.js?v=12" defer></script>
+  <script src="firebase-init.js?v=14" defer></script>
+  <script src="tr-form-helpers.js?v=14" defer></script>
+  <script src="script.js?v=14" defer></script>
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -414,9 +415,9 @@
             </a>
           </li>
           <li>
-            <a href="mailto:info@eatechnicgarage.com">
+            <a href="mailto:aydinemre1253@gmail.com">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-              info@eatechnicgarage.com
+              aydinemre1253@gmail.com
             </a>
           </li>
           <li>
@@ -506,30 +507,52 @@
             </div>
             <div class="field">
               <label for="orderPhone">Telefon *</label>
-              <input type="tel" id="orderPhone" required placeholder="05XX XXX XX XX">
-            </div>
-          </div>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="orderEmail">E-posta *</label>
-              <input type="email" id="orderEmail" required placeholder="ornek@eposta.com">
-            </div>
-            <div class="field">
-              <label for="orderCity">İl / İlçe *</label>
-              <input type="text" id="orderCity" required placeholder="Örn: İstanbul / Kadıköy">
+              <input type="tel" id="orderPhone" required maxlength="17" placeholder="0 (5XX) XXX XX XX">
             </div>
           </div>
 
           <div class="field">
-            <label for="orderAddress">Teslimat Adresi *</label>
-            <textarea id="orderAddress" rows="2" required placeholder="Mahalle, sokak, bina ve daire numarası..."></textarea>
+            <label for="orderEmail">E-posta *</label>
+            <input type="email" id="orderEmail" required placeholder="ornek@eposta.com">
           </div>
 
           <div class="field-row">
             <div class="field">
-              <label for="orderVin">Araç Bilgisi / Şasi No (Opsiyonel)</label>
-              <input type="text" id="orderVin" placeholder="Uyum kontrolü için plaka/şasi">
+              <label for="orderProvince">İl *</label>
+              <select id="orderProvince" required>
+                <option value="">İl Seçiniz</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="orderDistrict">İlçe *</label>
+              <select id="orderDistrict" required disabled>
+                <option value="">Önce İl Seçiniz</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="orderNeighborhood">Mahalle *</label>
+            <select id="orderNeighborhood" required disabled>
+              <option value="">Önce İlçe Seçiniz</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="orderAddress">Açık Adres (Cadde, Sokak, Bina, Daire) *</label>
+            <textarea id="orderAddress" rows="2" required placeholder="Cadde, sokak, bina ve daire numarası..."></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="orderCargoCompany">Kargo Firması *</label>
+              <select id="orderCargoCompany" required>
+                <option value="Yurtiçi Kargo">Yurtiçi Kargo</option>
+                <option value="Aras Kargo">Aras Kargo</option>
+                <option value="MNG Kargo">MNG Kargo</option>
+                <option value="Sürat Kargo">Sürat Kargo</option>
+                <option value="PTT Kargo">PTT Kargo</option>
+              </select>
             </div>
             <div class="field">
               <label for="orderPayment">Ödeme Yöntemi *</label>
@@ -538,6 +561,11 @@
                 <option value="Havale / EFT">Havale / EFT</option>
               </select>
             </div>
+          </div>
+
+          <div class="field">
+            <label for="orderVin">Araç Bilgisi / Şasi No (Opsiyonel)</label>
+            <input type="text" id="orderVin" placeholder="Uyum kontrolü için plaka/şasi">
           </div>
 
           <!-- Card Payment Details -->

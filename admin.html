@@ -279,6 +279,7 @@
       }
 
       const statuses = ["Alındı", "Hazırlanıyor", "Kargoya Verildi", "Teslim Edildi", "İptal"];
+      const carriers = ["Yurtiçi Kargo", "Aras Kargo", "MNG Kargo", "Sürat Kargo", "PTT Kargo"];
       wrap.innerHTML = filtered
         .map((o) => {
           const dateStr = o.created_at ? new Date(o.created_at).toLocaleString("tr-TR") : "";
@@ -287,6 +288,10 @@
             : "";
           const cleanPhone = (o.customer_phone || "").replace(/\D/g, "");
           const waPhone = cleanPhone.startsWith("0") ? "9" + cleanPhone : cleanPhone;
+          const currentCarrier = o.cargo_company || "Yurtiçi Kargo";
+          const trackingText = o.tracking_number
+            ? ` Kargo: ${currentCarrier}, Takip No: ${o.tracking_number}`
+            : "";
 
           return `
             <article class="admin-order-card">
@@ -305,7 +310,7 @@
               <div class="admin-order-grid">
                 <div class="admin-order-meta">
                   <div><strong>Müşteri:</strong> ${o.customer_name || "-"}</div>
-                  <div><strong>Telefon:</strong> <a href="tel:${o.customer_phone || ""}">${o.customer_phone || "-"}</a> ${waPhone ? `• <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(`Merhaba ${o.customer_name || ""}, ${o.order_code} numaralı EA Technic Garage siparişiniz hakkında bilgi vermek istedik.`)}" target="_blank" rel="noopener noreferrer" style="color:#4ade80;font-weight:600;">WhatsApp'tan Yaz</a>` : ""}</div>
+                  <div><strong>Telefon:</strong> <a href="tel:${o.customer_phone || ""}">${o.customer_phone || "-"}</a> ${waPhone ? `• <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(`Merhaba ${o.customer_name || ""}, ${o.order_code} numaralı EA Technic Garage siparişiniz hakkında bilgi vermek istedik.${trackingText}`)}" target="_blank" rel="noopener noreferrer" style="color:#4ade80;font-weight:600;">WhatsApp'tan Yaz</a>` : ""}</div>
                   <div><strong>E-posta:</strong> ${o.customer_email || "-"}</div>
                   <div><strong>Adres:</strong> ${o.city || ""} — ${o.address || ""}</div>
                   ${o.vehicle_vin ? `<div><strong>Araç / Şasi:</strong> ${o.vehicle_vin}</div>` : ""}
@@ -316,16 +321,72 @@
                   ${itemsHtml}
                 </div>
               </div>
+              <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <span style="font-size:0.82rem;font-weight:700;color:var(--text-muted);">Kargo Bilgisi:</span>
+                <select class="status-select" data-cargo-company="${o.order_code}">
+                  ${carriers.map((c) => `<option value="${c}" ${currentCarrier === c ? "selected" : ""}>${c}</option>`).join("")}
+                </select>
+                <input type="text" class="status-select" style="flex:1;min-width:190px;font-weight:500;" placeholder="Kargo takip numarası girin..." value="${o.tracking_number || ""}" data-cargo-track="${o.order_code}">
+                <button type="button" class="btn-primary btn-sm" data-save-cargo="${o.order_code}" data-doc-id="${o._docId || ""}" data-source="${o._source}">Kargo Kaydet</button>
+              </div>
             </article>
           `;
         })
         .join("");
 
-      wrap.querySelectorAll(".status-select").forEach((sel) => {
+      wrap.querySelectorAll(".status-select[data-order-code]").forEach((sel) => {
         sel.addEventListener("change", () =>
           updateOrderStatus(sel.dataset.orderCode, sel.dataset.docId, sel.value, sel.dataset.source)
         );
       });
+
+      wrap.querySelectorAll("[data-save-cargo]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const code = btn.dataset.saveCargo;
+          const company = wrap.querySelector(`[data-cargo-company="${code}"]`)?.value || "Yurtiçi Kargo";
+          const track = (wrap.querySelector(`[data-cargo-track="${code}"]`)?.value || "").trim();
+          saveOrderCargo(code, btn.dataset.docId, company, track, btn.dataset.source);
+        });
+      });
+    }
+
+    async function saveOrderCargo(orderCode, docId, cargoCompany, trackingNumber, source) {
+      const target = allOrders.find((o) => o.order_code === orderCode);
+      const nextStatus = trackingNumber && target && (target.status === "Alındı" || target.status === "Hazırlanıyor")
+        ? "Kargoya Verildi"
+        : (target ? target.status : "Alındı");
+
+      if (target) {
+        target.cargo_company = cargoCompany;
+        target.tracking_number = trackingNumber;
+        target.status = nextStatus;
+      }
+
+      if (source === "firebase" && docId && window.eaFirebase && window.eaFirebase.db) {
+        try {
+          await window.eaFirebase.db.collection("orders").doc(docId).update({
+            cargo_company: cargoCompany,
+            tracking_number: trackingNumber,
+            status: nextStatus
+          });
+        } catch {
+          showToast("Kargo bilgisi Firebase'e kaydedilemedi.");
+          return;
+        }
+      } else {
+        const local = loadLocalOrders();
+        const item = local.find((o) => o.order_code === orderCode);
+        if (item) {
+          item.cargo_company = cargoCompany;
+          item.tracking_number = trackingNumber;
+          item.status = nextStatus;
+          saveLocalOrders(local);
+        }
+      }
+
+      renderKpis();
+      renderOrders();
+      showToast(`${orderCode} kargo bilgisi kaydedildi (${cargoCompany}).`);
     }
 
     async function updateOrderStatus(orderCode, docId, newStatus, source) {

@@ -14,7 +14,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
-  <script src="firebase-init.js?v=5" defer></script>
+  <script src="firebase-init.js?v=14" defer></script>
+  <script src="tr-form-helpers.js?v=14" defer></script>
 </head>
 <body class="auth-page">
   <main class="auth-card">
@@ -36,7 +37,7 @@
       </div>
       <div class="field">
         <label for="regPhone">Telefon Numarası</label>
-        <input type="tel" id="regPhone" required placeholder="05XX XXX XX XX" autocomplete="tel">
+        <input type="tel" id="regPhone" required maxlength="17" placeholder="0 (5XX) XXX XX XX" autocomplete="tel">
       </div>
       <div class="field">
         <label for="regEmail">E-posta Adresi</label>
@@ -60,6 +61,7 @@
 
   <script>
     document.addEventListener("DOMContentLoaded", () => {
+      window.eaTrHelpers?.bindTurkishPhoneInput(document.getElementById("regPhone"));
       const nextTarget =
         new URLSearchParams(window.location.search).get("next") === "checkout"
           ? "./?checkout=1"

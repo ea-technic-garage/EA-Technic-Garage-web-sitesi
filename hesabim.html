@@ -14,7 +14,8 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
-  <script src="firebase-init.js?v=11" defer></script>
+  <script src="firebase-init.js?v=14" defer></script>
+  <script src="tr-form-helpers.js?v=14" defer></script>
 </head>
 <body class="auth-page" style="justify-content:flex-start;padding-top:36px;">
   <div style="width:min(640px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
@@ -51,7 +52,7 @@
           </div>
           <div class="field">
             <label for="profPhone">Telefon Numarası *</label>
-            <input type="tel" id="profPhone" required placeholder="05XX XXX XX XX">
+            <input type="tel" id="profPhone" required maxlength="17" placeholder="0 (5XX) XXX XX XX">
           </div>
         </div>
 
@@ -60,14 +61,31 @@
           <input type="email" id="profEmail" disabled>
         </div>
 
-        <div class="field">
-          <label for="profCity">İl / İlçe</label>
-          <input type="text" id="profCity" placeholder="Örn: İstanbul / Kadıköy">
+        <div class="field-row">
+          <div class="field">
+            <label for="profProvince">İl *</label>
+            <select id="profProvince" required>
+              <option value="">İl Seçiniz</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="profDistrict">İlçe *</label>
+            <select id="profDistrict" required disabled>
+              <option value="">Önce İl Seçiniz</option>
+            </select>
+          </div>
         </div>
 
         <div class="field">
-          <label for="profAddress">Kayıtlı Teslimat Adresi</label>
-          <textarea id="profAddress" rows="3" placeholder="Mahalle, sokak, bina ve daire numarası..."></textarea>
+          <label for="profNeighborhood">Mahalle *</label>
+          <select id="profNeighborhood" required disabled>
+            <option value="">Önce İlçe Seçiniz</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="profAddress">Açık Adres (Cadde, Sokak, Bina, Daire)</label>
+          <textarea id="profAddress" rows="3" placeholder="Cadde, sokak, bina ve daire numarası..."></textarea>
         </div>
 
         <button type="submit" class="btn-primary btn-full" id="saveProfileBtn">Bilgilerimi Kaydet</button>
@@ -81,6 +99,13 @@
     let activeUser = null;
 
     document.addEventListener("DOMContentLoaded", () => {
+      window.eaTrHelpers?.bindTurkishPhoneInput(document.getElementById("profPhone"));
+      const addrSelector = window.eaTrHelpers?.createAddressSelector({
+        provinceEl: document.getElementById("profProvince"),
+        districtEl: document.getElementById("profDistrict"),
+        neighborhoodEl: document.getElementById("profNeighborhood")
+      });
+
       const fb = window.eaFirebase;
       if (!fb || !fb.auth) {
         document.getElementById("accountGuard").hidden = false;
@@ -116,8 +141,14 @@
             if (doc.exists) {
               const d = doc.data() || {};
               if (d.full_name) document.getElementById("profName").value = d.full_name;
-              if (d.phone) document.getElementById("profPhone").value = d.phone;
-              if (d.city) document.getElementById("profCity").value = d.city;
+              if (d.phone) {
+                document.getElementById("profPhone").value = window.eaTrHelpers
+                  ? window.eaTrHelpers.formatTurkishPhone(d.phone)
+                  : d.phone;
+              }
+              if (d.province && addrSelector) {
+                await addrSelector.setValues(d.province, d.district || "", d.neighborhood || "");
+              }
               if (d.address) document.getElementById("profAddress").value = d.address;
             }
           } catch {}
@@ -130,10 +161,16 @@
         const btn = document.getElementById("saveProfileBtn");
         const msg = document.getElementById("profileMsg");
 
+        const loc = addrSelector ? addrSelector.getValues() : { province: "", district: "", neighborhood: "" };
+        const citySummary = addrSelector ? addrSelector.getSummary() : "";
+
         const payload = {
           full_name: document.getElementById("profName").value.trim(),
           phone: document.getElementById("profPhone").value.trim(),
-          city: document.getElementById("profCity").value.trim(),
+          province: loc.province,
+          district: loc.district,
+          neighborhood: loc.neighborhood,
+          city: citySummary,
           address: document.getElementById("profAddress").value.trim(),
           email: activeUser.email,
           updated_at: new Date().toISOString()
