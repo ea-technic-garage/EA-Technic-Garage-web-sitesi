@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hesap Bilgilerim | EA Technic Garage</title>
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=11">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+  <script src="firebase-init.js?v=11" defer></script>
+</head>
+<body class="auth-page" style="justify-content:flex-start;padding-top:36px;">
+  <div style="width:min(640px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+    <a href="./" class="brand" aria-label="Ana Sayfaya Dön">
+      <span class="brand-mark">EA</span>
+      <span class="brand-text">
+        <strong>EA TECHNIC</strong>
+        <small>HESAP BİLGİLERİM &amp; ADRESİM</small>
+      </span>
+    </a>
+    <div style="display:flex;gap:10px;">
+      <a href="siparislerim.html" class="btn-secondary btn-sm">Siparişlerim</a>
+      <a href="./" class="btn-ghost" style="height:36px;padding:0 12px;font-size:0.84rem;">← Mağazaya Dön</a>
+    </div>
+  </div>
+
+  <main class="auth-card" style="width:min(640px,100%);">
+    <div id="accountGuard" style="text-align:center;padding:24px 0;" hidden>
+      <h1 style="margin-bottom:8px;">Giriş Yapmanız Gerekiyor</h1>
+      <p class="auth-sub">Hesap ve adres bilgilerinizi görüntülemek için lütfen oturum açın.</p>
+      <a href="giris.html" class="btn-primary">Giriş Yap</a>
+    </div>
+
+    <div id="accountContent" hidden>
+      <span class="eyebrow">Üye Profili</span>
+      <h1 style="margin-top:4px;">Hesap Bilgilerim &amp; Adresim</h1>
+      <p class="auth-sub">Burada kaydettiğiniz telefon ve teslimat adresi, sipariş verirken otomatik olarak doldurulur.</p>
+
+      <form id="profileForm" class="checkout-fields">
+        <div class="field-row">
+          <div class="field">
+            <label for="profName">Ad Soyad *</label>
+            <input type="text" id="profName" required placeholder="Adınız Soyadınız">
+          </div>
+          <div class="field">
+            <label for="profPhone">Telefon Numarası *</label>
+            <input type="tel" id="profPhone" required placeholder="05XX XXX XX XX">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="profEmail">E-posta Adresi</label>
+          <input type="email" id="profEmail" disabled>
+        </div>
+
+        <div class="field">
+          <label for="profCity">İl / İlçe</label>
+          <input type="text" id="profCity" placeholder="Örn: İstanbul / Kadıköy">
+        </div>
+
+        <div class="field">
+          <label for="profAddress">Kayıtlı Teslimat Adresi</label>
+          <textarea id="profAddress" rows="3" placeholder="Mahalle, sokak, bina ve daire numarası..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary btn-full" id="saveProfileBtn">Bilgilerimi Kaydet</button>
+        <div id="profileMsg" class="status-banner" hidden></div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const ADMIN_EMAIL = "burakkaya5459@gmail.com";
+    let activeUser = null;
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const fb = window.eaFirebase;
+      if (!fb || !fb.auth) {
+        document.getElementById("accountGuard").hidden = false;
+        return;
+      }
+
+      fb.auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+          document.getElementById("accountGuard").hidden = false;
+          document.getElementById("accountContent").hidden = true;
+          return;
+        }
+        try { await user.reload(); } catch {}
+        const fresh = fb.auth.currentUser || user;
+        const isAdmin = (fresh.email || "").toLowerCase() === ADMIN_EMAIL;
+
+        if (!fresh.emailVerified && !isAdmin) {
+          document.getElementById("accountGuard").hidden = false;
+          document.getElementById("accountContent").hidden = true;
+          return;
+        }
+
+        activeUser = fresh;
+        document.getElementById("accountGuard").hidden = true;
+        document.getElementById("accountContent").hidden = false;
+
+        document.getElementById("profName").value = fresh.displayName || "";
+        document.getElementById("profEmail").value = fresh.email || "";
+
+        if (fb.db) {
+          try {
+            const doc = await fb.db.collection("users").doc(fresh.uid).get();
+            if (doc.exists) {
+              const d = doc.data() || {};
+              if (d.full_name) document.getElementById("profName").value = d.full_name;
+              if (d.phone) document.getElementById("profPhone").value = d.phone;
+              if (d.city) document.getElementById("profCity").value = d.city;
+              if (d.address) document.getElementById("profAddress").value = d.address;
+            }
+          } catch {}
+        }
+      });
+
+      document.getElementById("profileForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!activeUser) return;
+        const btn = document.getElementById("saveProfileBtn");
+        const msg = document.getElementById("profileMsg");
+
+        const payload = {
+          full_name: document.getElementById("profName").value.trim(),
+          phone: document.getElementById("profPhone").value.trim(),
+          city: document.getElementById("profCity").value.trim(),
+          address: document.getElementById("profAddress").value.trim(),
+          email: activeUser.email,
+          updated_at: new Date().toISOString()
+        };
+
+        btn.disabled = true;
+        btn.textContent = "Kaydediliyor...";
+        msg.hidden = true;
+
+        try {
+          if (fb.db) {
+            await fb.db.collection("users").doc(activeUser.uid).set(payload, { merge: true });
+          }
+          if (payload.full_name) {
+            await activeUser.updateProfile({ displayName: payload.full_name });
+          }
+          msg.hidden = false;
+          msg.className = "status-banner";
+          msg.textContent = "Hesap ve adres bilgileriniz başarıyla kaydedildi.";
+        } catch {
+          msg.hidden = false;
+          msg.className = "status-banner is-error";
+          msg.textContent = "Bilgiler kaydedilirken bir hata oluştu.";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Bilgilerimi Kaydet";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

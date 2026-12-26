@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EA Technic Garage | Online Oto Yedek Parça</title>
   <meta name="description" content="EA Technic Garage — Orijinal ve OEM oto yedek parça, araç seçici, şasi no ile parça sorgulama ve site içi güvenli sipariş.">
+  <link rel="shortcut icon" href="favicon.ico">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon.png">
@@ -14,12 +15,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=11">
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
-  <script src="firebase-init.js?v=9" defer></script>
-  <script src="script.js?v=9" defer></script>
+  <script src="firebase-init.js?v=11" defer></script>
+  <script src="script.js?v=11" defer></script>
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -397,7 +398,8 @@
         <ul>
           <li><a href="giris.html">Giriş Yap</a></li>
           <li><a href="kayit.html">Yeni Hesap Oluştur</a></li>
-          <li><button type="button" class="footer-link-btn" id="footerOrdersBtn">Siparişlerim</button></li>
+          <li><a href="hesabim.html" target="_blank" rel="noopener noreferrer">Hesap Bilgilerim</a></li>
+          <li><a href="siparislerim.html" target="_blank" rel="noopener noreferrer">Siparişlerim</a></li>
           <li><button type="button" class="footer-link-btn" id="footerCartBtn">Sepetimi Görüntüle</button></li>
         </ul>
       </div>
@@ -535,7 +537,6 @@
               <select id="orderPayment" required>
                 <option value="Kredi / Banka Kartı">Kredi / Banka Kartı</option>
                 <option value="Havale / EFT">Havale / EFT</option>
-                <option value="Kapıda Nakit / Kart">Kapıda Nakit / Kart</option>
               </select>
             </div>
           </div>
@@ -609,7 +610,7 @@
       <p id="orderSuccessText"></p>
       <div class="success-code" id="orderSuccessCode"></div>
       <div class="success-actions">
-        <button type="button" class="btn-secondary" id="viewMyOrdersAfterSuccess">Siparişlerimi Gör</button>
+        <a href="siparislerim.html" target="_blank" rel="noopener noreferrer" class="btn-secondary">Siparişlerimi Gör</a>
         <button type="button" class="btn-primary" id="closeSuccessBtn">Alışverişe Devam Et</button>
       </div>
     </div>

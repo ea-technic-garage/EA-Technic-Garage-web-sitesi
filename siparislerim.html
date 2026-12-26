@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siparişlerim | EA Technic Garage</title>
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=11">
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+  <script src="firebase-init.js?v=11" defer></script>
+</head>
+<body class="auth-page" style="justify-content:flex-start;padding-top:36px;">
+  <div style="width:min(780px,100%);display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+    <a href="./" class="brand" aria-label="Ana Sayfaya Dön">
+      <span class="brand-mark">EA</span>
+      <span class="brand-text">
+        <strong>EA TECHNIC</strong>
+        <small>SİPARİŞ TAKİBİ</small>
+      </span>
+    </a>
+    <div style="display:flex;gap:10px;">
+      <a href="hesabim.html" class="btn-secondary btn-sm">Hesap Bilgilerim</a>
+      <a href="./" class="btn-ghost" style="height:36px;padding:0 12px;font-size:0.84rem;">← Mağazaya Dön</a>
+    </div>
+  </div>
+
+  <main class="auth-card" style="width:min(780px,100%);">
+    <div id="ordersGuard" style="text-align:center;padding:24px 0;" hidden>
+      <h1 style="margin-bottom:8px;">Giriş Yapmanız Gerekiyor</h1>
+      <p class="auth-sub">Sipariş geçmişinizi görmek için lütfen hesabınıza giriş yapın.</p>
+      <a href="giris.html" class="btn-primary">Giriş Yap</a>
+    </div>
+
+    <div id="ordersContent" hidden>
+      <span class="eyebrow">Sipariş Geçmişi</span>
+      <h1 style="margin-top:4px;">Siparişlerim</h1>
+      <p class="auth-sub">Verdiğiniz tüm siparişleri ve güncel durumlarını buradan takip edebilirsiniz.</p>
+      <div id="ordersListWrap">
+        <div class="cart-empty">Siparişleriniz yükleniyor...</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const ADMIN_EMAIL = "burakkaya5459@gmail.com";
+
+    function formatPrice(val) {
+      return new Intl.NumberFormat("tr-TR").format(Number(val) || 0) + " ₺";
+    }
+
+    function loadLocalOrders() {
+      try {
+        const raw = localStorage.getItem("ea_technic_orders");
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const fb = window.eaFirebase;
+      if (!fb || !fb.auth) {
+        document.getElementById("ordersGuard").hidden = false;
+        return;
+      }
+
+      fb.auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+          document.getElementById("ordersGuard").hidden = false;
+          document.getElementById("ordersContent").hidden = true;
+          return;
+        }
+        try { await user.reload(); } catch {}
+        const fresh = fb.auth.currentUser || user;
+        const isAdmin = (fresh.email || "").toLowerCase() === ADMIN_EMAIL;
+
+        if (!fresh.emailVerified && !isAdmin) {
+          document.getElementById("ordersGuard").hidden = false;
+          document.getElementById("ordersContent").hidden = true;
+          return;
+        }
+
+        document.getElementById("ordersGuard").hidden = true;
+        document.getElementById("ordersContent").hidden = false;
+
+        const wrap = document.getElementById("ordersListWrap");
+        let orders = loadLocalOrders().filter((o) => !o.user_id || o.user_id === fresh.uid);
+
+        if (fb.db) {
+          try {
+            const snap = await fb.db
+              .collection("orders")
+              .where("user_id", "==", fresh.uid)
+              .get();
+            if (!snap.empty) {
+              orders = snap.docs
+                .map((d) => ({ id: d.id, ...d.data() }))
+                .sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+            }
+          } catch {}
+        }
+
+        if (orders.length === 0) {
+          wrap.innerHTML = `<div class="cart-empty">Henüz oluşturulmuş bir siparişiniz bulunmuyor.<br><br><a href="./" class="btn-primary btn-sm">Alışverişe Başla</a></div>`;
+          return;
+        }
+
+        wrap.innerHTML = orders
+          .map((o) => {
+            const dateStr = o.created_at ? new Date(o.created_at).toLocaleString("tr-TR") : "";
+            const itemsHtml = Array.isArray(o.items)
+              ? o.items.map((i) => `<div style="margin-top:4px;">• ${i.qty}x <strong>${i.brand}</strong> ${i.name} (${formatPrice(i.price * i.qty)})</div>`).join("")
+              : "";
+            return `
+              <article class="order-history-card">
+                <div class="order-history-head">
+                  <strong>${o.order_code || "Sipariş"}</strong>
+                  <span class="order-status-badge">${o.status || "Alındı"}</span>
+                </div>
+                <div class="order-history-meta">
+                  ${dateStr} • ${o.payment_method || ""} • <strong>${formatPrice(o.total_amount || 0)}</strong>
+                </div>
+                ${o.city || o.address ? `<div class="order-history-meta">Teslimat: ${[o.city, o.address].filter(Boolean).join(" — ")}</div>` : ""}
+                <div style="font-size:0.86rem;">${itemsHtml}</div>
+              </article>
+            `;
+          })
+          .join("");
+      });
+    });
+  </script>
+</body>
+</html>

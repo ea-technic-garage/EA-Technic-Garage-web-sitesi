@@ -379,9 +379,8 @@ function renderLoggedInAccount(user, auth) {
           <strong>${label}</strong>
           <small>${user.email || ""}</small>
         </div>
-        <button type="button" class="account-menu-item" id="menuProfileBtn">Hesap Bilgilerim</button>
-        <button type="button" class="account-menu-item" id="menuAddressBtn">Adreslerim</button>
-        <button type="button" class="account-menu-item" id="menuOrdersBtn">Siparişlerim</button>
+        <a href="hesabim.html" target="_blank" rel="noopener noreferrer" class="account-menu-item">Hesap Bilgilerim</a>
+        <a href="siparislerim.html" target="_blank" rel="noopener noreferrer" class="account-menu-item">Siparişlerim</a>
         <button type="button" class="account-menu-item danger" id="logoutBtn">Çıkış Yap</button>
       </div>
     </div>
@@ -391,44 +390,37 @@ function renderLoggedInAccount(user, auth) {
   const toggleBtn = document.getElementById("accountMenuToggle");
   const menu = document.getElementById("accountMenu");
 
+  let closeTimer = null;
+  const openMenu = () => {
+    clearTimeout(closeTimer);
+    if (menu) menu.hidden = false;
+    toggleBtn?.setAttribute("aria-expanded", "true");
+  };
   const closeMenu = () => {
+    clearTimeout(closeTimer);
     if (menu) menu.hidden = true;
     toggleBtn?.setAttribute("aria-expanded", "false");
   };
 
   toggleBtn?.addEventListener("click", (e) => {
     e.stopPropagation();
-    const willOpen = menu.hidden;
-    menu.hidden = !willOpen;
-    toggleBtn.setAttribute("aria-expanded", String(willOpen));
+    if (menu.hidden) openMenu();
+    else closeMenu();
   });
 
   dropdown?.addEventListener("mouseenter", () => {
-    if (window.innerWidth > 720) {
-      menu.hidden = false;
-      toggleBtn?.setAttribute("aria-expanded", "true");
-    }
+    if (window.innerWidth > 720) openMenu();
   });
   dropdown?.addEventListener("mouseleave", () => {
-    if (window.innerWidth > 720) closeMenu();
+    if (window.innerWidth > 720) {
+      closeTimer = setTimeout(closeMenu, 220);
+    }
   });
 
   document.addEventListener("click", (e) => {
     if (dropdown && !dropdown.contains(e.target)) closeMenu();
   });
 
-  document.getElementById("menuProfileBtn")?.addEventListener("click", () => {
-    closeMenu();
-    openProfileModal(false);
-  });
-  document.getElementById("menuAddressBtn")?.addEventListener("click", () => {
-    closeMenu();
-    openProfileModal(true);
-  });
-  document.getElementById("menuOrdersBtn")?.addEventListener("click", () => {
-    closeMenu();
-    openOrdersModal();
-  });
   document.getElementById("logoutBtn")?.addEventListener("click", async () => {
     if (auth) await auth.signOut();
     window.location.reload();
@@ -1148,6 +1140,32 @@ function syncPaymentMethodUI() {
   });
 }
 
+function isValidLuhn(cardNum) {
+  let sum = 0;
+  let shouldDouble = false;
+  for (let i = cardNum.length - 1; i >= 0; i--) {
+    let digit = parseInt(cardNum[i], 10);
+    if (shouldDouble) {
+      digit *= 2;
+      if (digit > 9) digit -= 9;
+    }
+    sum += digit;
+    shouldDouble = !shouldDouble;
+  }
+  return sum % 10 === 0;
+}
+
+function isValidExpiry(exp) {
+  const match = /^(\d{2})\/(\d{2})$/.exec(exp);
+  if (!match) return false;
+  const mm = Number(match[1]);
+  const yy = 2000 + Number(match[2]);
+  if (mm < 1 || mm > 12) return false;
+  const now = new Date();
+  const expDate = new Date(yy, mm, 0, 23, 59, 59);
+  return expDate >= now;
+}
+
 function initCheckoutModal() {
   document.getElementById("checkoutCloseBtn")?.addEventListener("click", closeCheckoutModal);
   document.getElementById("checkoutBackdrop")?.addEventListener("click", closeCheckoutModal);
@@ -1188,10 +1206,17 @@ function initCheckoutModal() {
       const expiry = (document.getElementById("cardExpiry")?.value || "").trim();
       const cvv = (document.getElementById("cardCvv")?.value || "").replace(/\D/g, "");
 
-      if (cardDigits.length < 16 || !/^\d{2}\/\d{2}$/.test(expiry) || cvv.length < 3) {
+      if (cardDigits.length < 16 || !isValidLuhn(cardDigits)) {
         if (errBox) {
           errBox.hidden = false;
-          errBox.textContent = "Lütfen kart numarası (16 hane), son kullanma tarihi (AA/YY) ve CVV bilgilerini eksiksiz girin.";
+          errBox.textContent = "Geçersiz kart numarası. Lütfen geçerli 16 haneli bir kart numarası girin.";
+        }
+        return;
+      }
+      if (!isValidExpiry(expiry) || cvv.length < 3) {
+        if (errBox) {
+          errBox.hidden = false;
+          errBox.textContent = "Son kullanma tarihi (AA/YY) veya CVV kodu geçersiz.";
         }
         return;
       }
