@@ -1125,6 +1125,9 @@ function syncSocialLinks() {
 
 /* Bootstrap */
 document.addEventListener("DOMContentLoaded", () => {
+  if (window.location.pathname.endsWith("/index.html")) {
+    window.history.replaceState({}, "", "/" + window.location.search + window.location.hash);
+  }
   syncSocialLinks();
   renderCategories();
   renderBrands();
