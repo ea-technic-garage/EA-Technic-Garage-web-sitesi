@@ -136,7 +136,7 @@
               <tr>
                 <th>Ad Soyad</th>
                 <th>E-posta</th>
-                <th>Telefon / Şehir</th>
+                <th>Telefon</th>
                 <th>Sipariş</th>
                 <th>Toplam Tutar</th>
               </tr>
@@ -305,6 +305,7 @@
                   <select class="status-select" data-order-code="${o.order_code}" data-doc-id="${o._docId || ""}" data-source="${o._source}">
                     ${statuses.map((s) => `<option value="${s}" ${(o.status || "Alındı") === s ? "selected" : ""}>${s}</option>`).join("")}
                   </select>
+                  <button type="button" class="btn-secondary btn-sm" style="color:#fda4af;border-color:rgba(225,29,72,0.4);" data-delete-order="${o.order_code}" data-doc-id="${o._docId || ""}" data-source="${o._source}">Sil</button>
                 </div>
               </div>
               <div class="admin-order-grid">
@@ -348,6 +349,36 @@
           saveOrderCargo(code, btn.dataset.docId, company, track, btn.dataset.source);
         });
       });
+
+      wrap.querySelectorAll("[data-delete-order]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          deleteOrder(btn.dataset.deleteOrder, btn.dataset.docId, btn.dataset.source);
+        });
+      });
+    }
+
+    async function deleteOrder(orderCode, docId, source) {
+      if (!confirm(`${orderCode} numaralı siparişi kalıcı olarak silmek istediğinize emin misiniz?`)) {
+        return;
+      }
+
+      if (source === "firebase" && docId && window.eaFirebase && window.eaFirebase.db) {
+        try {
+          await window.eaFirebase.db.collection("orders").doc(docId).delete();
+        } catch {
+          showToast("Sipariş Firebase'den silinemedi (Firestore kurallarını kontrol edin).");
+          return;
+        }
+      }
+
+      const local = loadLocalOrders().filter((o) => o.order_code !== orderCode);
+      saveLocalOrders(local);
+      allOrders = allOrders.filter((o) => o.order_code !== orderCode);
+
+      renderKpis();
+      renderOrders();
+      renderMembers();
+      showToast(`${orderCode} kalıcı olarak silindi.`);
     }
 
     async function saveOrderCargo(orderCode, docId, cargoCompany, trackingNumber, source) {
@@ -458,18 +489,15 @@
 
       tbody.innerHTML = list
         .map(
-          (m) => {
-            const contactText = [m.phone, m.city].filter(Boolean).join(" • ") || "-";
-            return `
+          (m) => `
         <tr>
           <td><strong>${m.name}</strong></td>
           <td>${m.email}</td>
-          <td style="color:var(--text-muted);">${contactText}</td>
+          <td style="color:var(--text-muted);">${m.phone || "-"}</td>
           <td>${m.count}</td>
           <td><strong>${formatPrice(m.total)}</strong></td>
         </tr>
-      `;
-          }
+      `
         )
         .join("");
     }
